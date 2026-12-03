@@ -52,6 +52,7 @@ test('PWA: index.html é válido e carrega arquivos essenciais', () => {
   assert.ok(html.includes('js/app.js'), 'Deve carregar js/app.js');
   assert.ok(html.includes('js/historico-oficial.js'), 'Deve carregar a base oficial');
   assert.ok(html.includes('js/whatsapp-share.js'), 'Deve carregar whatsapp-share.js');
+  assert.match(html, /<button[^>]*id="auth-esqueci"[^>]*>Esqueci a senha<\/button>/, 'Deve exibir recuperação de senha no formulário de login');
 });
 
 test('Play Store: assetlinks.json existe e é válido', () => {

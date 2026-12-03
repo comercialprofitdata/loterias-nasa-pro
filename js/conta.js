@@ -118,16 +118,7 @@ function abrirNovaSenha() {
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
   ligarVerSenha(document.getElementById('input-auth-senha'));
 
-  const envio = document.getElementById('btn-submit-auth');
-  if (envio && !document.getElementById('auth-esqueci')) {
-    const esqueci = document.createElement('button');
-    esqueci.type = 'button';
-    esqueci.id = 'auth-esqueci';
-    esqueci.className = 'fluxo-link vip-link';
-    esqueci.textContent = 'Esqueci a senha';
-    esqueci.addEventListener('click', esqueciSenha);
-    envio.after(esqueci);
-  }
+  document.getElementById('auth-esqueci')?.addEventListener('click', esqueciSenha);
 
   const abrirMenu = window.abrirDrawerPerfil;
   window.abrirDrawerPerfil = function (...args) {
