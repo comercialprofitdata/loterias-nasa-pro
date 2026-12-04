@@ -66,7 +66,7 @@ TWA allows your PWA to run as a native Android app without needing Google Play a
 
 ### How it works:
 1. User downloads app from Play Store
-2. App opens your website (`https://vitoriobergamobrazil.github.io/loterias-nasa-pro/`)
+2. App opens your website (`https://loterias.pd.dev.br/`)
 3. Website runs in full-screen WebView (no browser UI)
 4. All features work as PWA (offline, install, push notifications)
 
@@ -152,15 +152,13 @@ Desenvolvido com rigor matemático e ética clara.
 ### Verify assetlinks.json:
 ```bash
 # After uploading to production
-https://loterias-nasa-pro.com/.well-known/assetlinks.json
-# OR
-https://vitoriobergamobrazil.github.io/loterias-nasa-pro/.well-known/assetlinks.json
+https://loterias.pd.dev.br/.well-known/assetlinks.json
 ```
 
 ### Android verification:
 ```bash
 adb shell am start -a android.intent.action.VIEW \
-  -d "https://vitoriobergamobrazil.github.io/loterias-nasa-pro/" \
+  -d "https://loterias.pd.dev.br/" \
   pro.loteriasnasa.app
 ```
 

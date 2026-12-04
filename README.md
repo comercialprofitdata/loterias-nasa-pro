@@ -10,14 +10,13 @@ Antes de publicar a coleta de contatos, execute o arquivo `supabase/schema.sql` 
 
 Preencha `supportEmail` e `supportPhone` em `supabase/config.js` somente com os canais comerciais públicos. Chaves secretas e credenciais de gateway devem ficar nas variáveis de ambiente das Edge Functions.
 
-## 🎯 Como Publicar Grátis no GitHub Pages (Sem Cloudflare)
+## 🎯 Publicação no GitHub Pages
 
-1. Crie um novo repositório no seu GitHub (ex: `loterias-nasa-pro`).
-2. Suba este arquivo `index.html` na branch principal (`main`).
-3. No GitHub, acesse **Settings** ➔ **Pages**.
-4. Em **Build and deployment** / **Branch**, selecione `main` e pasta `/ (root)`, depois clique em **Save**.
-5. Em cerca de 1 minuto, o link estará no ar:
-   `https://<seu-usuario>.github.io/loterias-nasa-pro/`
+Este repositório publica o site pela workflow do GitHub Actions quando há push
+na branch `main`. Acompanhe **Actions → Deploy Meu Volante PRO to GitHub Pages**
+para confirmar o resultado do deploy.
+
+URL de produção: `https://loterias.pd.dev.br/`
 
 ## 📲 Como Usar no Celular como App Nativo
 - Abra o link gerado no Safari (iPhone) ou Chrome (Android).

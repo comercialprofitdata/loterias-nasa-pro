@@ -22,7 +22,7 @@ A tecnologia **TWA (Google Trusted Web Activity)** é a solução oficial da equ
 2. **Java JDK 17+** ou Android Studio CLI (o Bubblewrap baixa o JDK e Android SDK automaticamente se desejar).
 3. **Conta de Desenvolvedor Google Play Console** (taxa única de $25 dólares cobrada pelo Google).
 4. **URL de Produção com SSL (HTTPS):** Já temos publicado e ativo em:
-   `https://vitoriobergamobrazil.github.io/loterias-nasa-pro/`
+   `https://loterias.pd.dev.br/`
 
 ---
 
@@ -35,7 +35,7 @@ Abra o terminal PowerShell nesta pasta (`C:\Users\vitorio.neto\Documents\Vitóri
 npm i -g @bubblewrap/cli
 
 # 2. Inicializar o projeto Android a partir do Manifest online
-bubblewrap init --manifest="https://vitoriobergamobrazil.github.io/loterias-nasa-pro/manifest.json"
+bubblewrap init --manifest="https://loterias.pd.dev.br/manifest.json"
 ```
 
 Durante o assistente, responda as perguntas:

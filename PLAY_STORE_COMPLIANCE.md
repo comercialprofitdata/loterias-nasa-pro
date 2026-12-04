@@ -5,8 +5,8 @@ reflete o que o código realmente faz hoje.
 
 URLs públicas (já no ar pelo GitHub Pages):
 
-- Política de Privacidade: `https://vitoriobergamobrazil.github.io/loterias-nasa-pro/privacidade.html`
-- Exclusão de conta: `https://vitoriobergamobrazil.github.io/loterias-nasa-pro/excluir-conta.html`
+- Política de Privacidade: `https://loterias.pd.dev.br/privacidade.html`
+- Exclusão de conta: `https://loterias.pd.dev.br/excluir-conta.html`
 
 ---
 

@@ -496,7 +496,7 @@
 
       // Registrar Service Worker com Verificação Imediata de Atualizações
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=20261115.11', { scope: './' })
+        navigator.serviceWorker.register('./service-worker.js', { scope: './' })
           .then((reg) => {
             console.log('[LotoLab] Service Worker registrado. Verificando atualizações...');
             reg.update(); // força verificação no servidor imediatamente

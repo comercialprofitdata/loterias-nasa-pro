@@ -80,10 +80,26 @@ async function esqueciSenha() {
     document.getElementById('input-auth-email')?.focus();
     return;
   }
-  const { error } = await obterClienteSupabase().auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/`
-  });
-  toast(error ? 'Não foi possível enviar agora. Tente mais tarde.' : 'Se a conta existir, enviamos o link para o seu e-mail.', error ? '⚠️' : '✅');
+  try {
+    const cliente = typeof obterClienteSupabase === 'function' ? obterClienteSupabase() : null;
+    if (!cliente) {
+      toast('Recuperação indisponível agora. Recarregue o app e tente novamente.', '⚠️');
+      return;
+    }
+
+    const { error } = await cliente.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/`
+    });
+    if (error) {
+      console.error('[Conta] Falha ao solicitar redefinição de senha:', error);
+      toast('Não foi possível enviar agora. Tente mais tarde.', '⚠️');
+      return;
+    }
+    toast('Se a conta existir, enviamos o link para o seu e-mail.', '✅');
+  } catch (error) {
+    console.error('[Conta] Erro ao solicitar redefinição de senha:', error);
+    toast('Não foi possível enviar agora. Verifique a conexão e tente novamente.', '⚠️');
+  }
 }
 
 function abrirNovaSenha() {
@@ -104,13 +120,26 @@ function abrirNovaSenha() {
   ligarVerSenha(campo);
   fundo.querySelector('form').addEventListener('submit', async (evento) => {
     evento.preventDefault();
-    const { error } = await obterClienteSupabase().auth.updateUser({ password: campo.value });
-    if (error) {
-      fundo.querySelector('#nova-senha-mensagem').textContent = 'Não foi possível salvar. Peça um novo link.';
-      return;
+    const mensagem = fundo.querySelector('#nova-senha-mensagem');
+    try {
+      const cliente = typeof obterClienteSupabase === 'function' ? obterClienteSupabase() : null;
+      if (!cliente) {
+        mensagem.textContent = 'Sessão de recuperação indisponível. Peça um novo link.';
+        return;
+      }
+
+      const { error } = await cliente.auth.updateUser({ password: campo.value });
+      if (error) {
+        console.error('[Conta] Falha ao salvar a nova senha:', error);
+        mensagem.textContent = 'Não foi possível salvar. Peça um novo link.';
+        return;
+      }
+      toast('Senha alterada.', '✅');
+      fundo.remove();
+    } catch (error) {
+      console.error('[Conta] Erro ao salvar a nova senha:', error);
+      mensagem.textContent = 'Não foi possível salvar. Verifique a conexão e tente novamente.';
     }
-    toast('Senha alterada.', '✅');
-    fundo.remove();
   });
   campo.focus();
 }

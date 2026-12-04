@@ -293,7 +293,7 @@ Abra DevTools → Lighthouse → Generate report:
 - [ ] Commit todos os testes/screenshots
 - [ ] Push para GitHub Pages
 - [ ] Verificar deploy automático
-- [ ] Testar link ao vivo: https://vitoriobergamobrazil.github.io/loterias-nasa-pro/
+- [ ] Testar link ao vivo: https://loterias.pd.dev.br/
 - [ ] Testar em mobile real (não apenas emulação)
 
 ---

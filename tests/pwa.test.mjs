@@ -55,6 +55,15 @@ test('PWA: index.html é válido e carrega arquivos essenciais', () => {
   assert.match(html, /<button[^>]*id="auth-esqueci"[^>]*>Esqueci a senha<\/button>/, 'Deve exibir recuperação de senha no formulário de login');
 });
 
+test('PWA: registro do service worker usa a rota publicada no Pages', () => {
+  const app = fs.readFileSync('js/app.js', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/deploy-pages.yml', 'utf8');
+
+  assert.match(app, /navigator\.serviceWorker\.register\('\.\/service-worker\.js'/);
+  assert.match(workflow, /cp sw\.js dist\/service-worker\.js/);
+  assert.match(workflow, /curl -fsS -o \/dev\/null https:\/\/loterias\.pd\.dev\.br\/service-worker\.js/);
+});
+
 test('Play Store: assetlinks.json existe e é válido', () => {
   const assetLinksPath = path.join('.well-known', 'assetlinks.json');
   assert.ok(fs.existsSync(assetLinksPath), '.well-known/assetlinks.json deve existir para TWA');
