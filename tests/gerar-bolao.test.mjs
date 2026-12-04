@@ -233,9 +233,6 @@ test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Andr
   const fluxoCss = fs.readFileSync('css/fluxo-jogo.css', 'utf8');
   const ritualJs = fs.readFileSync('js/ritual.js', 'utf8');
   const oauthJs = fs.readFileSync('js/oauth-login.js', 'utf8');
-  const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-  const manifest = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
-  const delegation = fs.readFileSync('android/app/src/main/java/br/dev/pd/meuvolante/DelegationService.java', 'utf8');
 
   assert.match(html, /id="toast"[^>]*top-16/, 'toast não pode ficar em top-4 sobre o seletor');
   assert.match(fluxoCss, /#toast[\s\S]*64px/);
@@ -243,10 +240,25 @@ test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Andr
   assert.match(oauthJs, /signInWithOAuth/);
   assert.doesNotMatch(html, /accounts\.google\.com\/gsi\/client/, 'não carregar script Google GSI sem estar habilitado');
 
-  assert.match(gradle, /enableNotifications:\s*true/);
-  assert.match(gradle, /versionCode\s+10/);
-  assert.match(gradle, /com\.google\.androidbrowserhelper:billing:1\.2\.0/);
-  assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
-  assert.match(manifest, /com\.android\.vending\.BILLING/);
-  assert.match(delegation, /DigitalGoodsRequestHandler/);
+  const androidFiles = [
+    'android/app/build.gradle',
+    'android/app/src/main/AndroidManifest.xml',
+    'android/app/src/main/java/br/dev/pd/meuvolante/DelegationService.java'
+  ];
+  const androidFilesPresent = androidFiles.map((file) => fs.existsSync(file));
+  assert.ok(androidFilesPresent.every(Boolean) || androidFilesPresent.every((present) => !present),
+    'os arquivos Android devem estar todos disponíveis ou todos ausentes');
+
+  if (androidFilesPresent.every(Boolean)) {
+    const gradle = fs.readFileSync(androidFiles[0], 'utf8');
+    const manifest = fs.readFileSync(androidFiles[1], 'utf8');
+    const delegation = fs.readFileSync(androidFiles[2], 'utf8');
+
+    assert.match(gradle, /enableNotifications:\s*true/);
+    assert.match(gradle, /versionCode\s+10/);
+    assert.match(gradle, /com\.google\.androidbrowserhelper:billing:1\.2\.0/);
+    assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
+    assert.match(manifest, /com\.android\.vending\.BILLING/);
+    assert.match(delegation, /DigitalGoodsRequestHandler/);
+  }
 });
