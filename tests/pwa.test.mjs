@@ -56,9 +56,11 @@ test('PWA: index.html é válido e carrega arquivos essenciais', () => {
 });
 
 test('PWA: registro do service worker usa a rota publicada no Pages', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
   const app = fs.readFileSync('js/app.js', 'utf8');
   const workflow = fs.readFileSync('.github/workflows/deploy-pages.yml', 'utf8');
 
+  assert.match(html, /js\/app\.js\?v=20261204\.1/, 'A URL do app precisa evitar o cache do worker antigo');
   assert.match(app, /navigator\.serviceWorker\.register\('\.\/service-worker\.js'/);
   assert.match(workflow, /cp sw\.js dist\/service-worker\.js/);
   assert.match(workflow, /curl -fsS -o \/dev\/null https:\/\/loterias\.pd\.dev\.br\/service-worker\.js/);
