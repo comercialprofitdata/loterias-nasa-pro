@@ -25,6 +25,7 @@ test('PWA: Service Worker (sw.js) declara assets existentes', () => {
   
   assert.match(swContent, /const CACHE_NAME = 'loterias-nasa-pro-v/, 'Deve ter versão de cache');
   assert.match(swContent, /const ASSETS_TO_CACHE = \[/, 'Deve ter array de assets');
+  assert.match(swContent, /\.then\(\(\) => self\.skipWaiting\(\)\)/, 'O worker deve aguardar a ativação imediata');
   
   // Extrai paths locais de ASSETS_TO_CACHE
   const match = swContent.match(/const ASSETS_TO_CACHE = \[([\s\S]*?)\];/);

@@ -78,9 +78,7 @@ self.addEventListener('install', (event) => {
           cache.add(url).catch(() => console.warn('[SW] Falha ao cachear:', url))
         )
       );
-    }).then(() => {
-      self.skipWaiting(); // Ativa imediatamente sem esperar aba fechar
-    })
+    }).then(() => self.skipWaiting())
   );
 });
 
