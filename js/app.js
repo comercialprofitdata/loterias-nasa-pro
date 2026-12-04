@@ -494,20 +494,40 @@
         mudarAba('inicio');
       }
 
-      // Registrar Service Worker com Verificação Imediata de Atualizações
+      let recarregandoAposAtualizacao = false;
+      const recarregarAposAtualizacao = () => {
+        if (recarregandoAposAtualizacao) return;
+        recarregandoAposAtualizacao = true;
+        console.log('[LotoLab] Aplicando atualização do app.');
+        if (typeof toast === 'function') toast('Nova versão instalada! Recarregando...', '🔄');
+        setTimeout(() => window.location.reload(), 800);
+      };
+
       if ('serviceWorker' in navigator) {
+        if (navigator.serviceWorker.controller) {
+          navigator.serviceWorker.addEventListener('controllerchange', recarregarAposAtualizacao, { once: true });
+        }
+
         navigator.serviceWorker.register('./service-worker.js', { scope: './' })
           .then((reg) => {
             console.log('[LotoLab] Service Worker registrado. Verificando atualizações...');
-            reg.update(); // força verificação no servidor imediatamente
+            let ultimaVerificacao = 0;
+            const verificarAtualizacao = () => {
+              if (!navigator.onLine || document.hidden || Date.now() - ultimaVerificacao < 60000) return;
+              ultimaVerificacao = Date.now();
+              reg.update().catch((err) => {
+                console.warn('[LotoLab] Falha ao verificar atualização do Service Worker:', err);
+              });
+            };
+            verificarAtualizacao();
+            window.addEventListener('focus', verificarAtualizacao);
+            document.addEventListener('visibilitychange', verificarAtualizacao);
             reg.onupdatefound = () => {
               const newWorker = reg.installing;
               if (newWorker) {
                 newWorker.onstatechange = () => {
                   if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                    console.log('[LotoLab] Nova versão instalada pelo navegador.');
-                    if (typeof toast === 'function') toast('Nova versão instalada! Recarregando...', '🔄');
-                    setTimeout(() => window.location.reload(), 800);
+                    recarregarAposAtualizacao();
                   }
                 };
               }
@@ -520,21 +540,26 @@
     });
 
     window.forcarAtualizacaoPWA = async function () {
-      if (typeof toast === 'function') toast('Limpando cache e forçando atualização...', '🔄');
-      try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-        }
-        localStorage.removeItem('loterias_nasa_historico_v2');
-      } catch (e) {
-        console.warn('Erro ao limpar cache:', e);
+      if (!navigator.onLine) {
+        if (typeof toast === 'function') toast('Conecte-se à internet para atualizar o app.', '⚠️');
+        return;
       }
-      window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now();
+
+      if (typeof toast === 'function') toast('Verificando atualização do app...', '🔄');
+      try {
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.update()));
+        }
+
+        if (recarregandoAposAtualizacao) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('pwa_refresh', Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (error) {
+        console.error('[LotoLab] Falha ao forçar atualização do app:', error);
+        if (typeof toast === 'function') toast('Não foi possível atualizar agora. Verifique a conexão e tente novamente.', '⚠️');
+      }
     };
 
     function trocarModalidade(mod) {

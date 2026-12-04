@@ -68,6 +68,12 @@ jobs:
           mkdir -p dist/supabase
           cp -r google37f87419eb6687ca.html index.html baixar.html privacidade.html excluir-conta.html termos-de-compra.html termos.html manifest.json sw.js CNAME favicon.svg icon-192.png icon-light-192.png icon-512.png icon-maskable-512.png css js .well-known dist/
           cp sw.js dist/service-worker.js
+          BUILD_VERSION="${GITHUB_RUN_ID}"
+          sed -i -E "s/\\?v=[0-9.]+/?v=${BUILD_VERSION}/g" dist/index.html
+          sed -i -E "s/loterias-nasa-pro-v[0-9.]+/loterias-nasa-pro-v${BUILD_VERSION}/g; s/nasa-static-v[0-9.]+/nasa-static-v${BUILD_VERSION}/g" dist/service-worker.js
+          grep -Fq "?v=${BUILD_VERSION}" dist/index.html
+          grep -Fq "loterias-nasa-pro-v${BUILD_VERSION}" dist/service-worker.js
+          grep -Fq "nasa-static-v${BUILD_VERSION}" dist/service-worker.js
           cp supabase/config.js dist/supabase/
           touch dist/.nojekyll
 

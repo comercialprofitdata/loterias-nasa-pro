@@ -63,8 +63,21 @@ test('PWA: registro do service worker usa a rota publicada no Pages', () => {
 
   assert.match(html, /js\/app\.js\?v=20261204\.1/, 'A URL do app precisa evitar o cache do worker antigo');
   assert.match(app, /navigator\.serviceWorker\.register\('\.\/service-worker\.js'/);
+  assert.match(app, /document\.addEventListener\('visibilitychange', verificarAtualizacao\)/);
   assert.match(workflow, /cp sw\.js dist\/service-worker\.js/);
+  assert.match(workflow, /BUILD_VERSION="\$\{GITHUB_RUN_ID\}"/);
+  assert.match(workflow, /dist\/service-worker\.js/);
   assert.match(workflow, /curl -fsS -o \/dev\/null https:\/\/loterias\.pd\.dev\.br\/service-worker\.js/);
+});
+
+test('PWA: atualização manual preserva cache e dados locais', () => {
+  const app = fs.readFileSync('js/app.js', 'utf8');
+  const atualizador = app.match(/window\.forcarAtualizacaoPWA = async function \(\) \{([\s\S]*?)\n    \};/);
+
+  assert.ok(atualizador, 'O botão de atualização deve ter uma função');
+  assert.match(atualizador[1], /registration\.update\(\)/);
+  assert.match(atualizador[1], /location\.replace/);
+  assert.doesNotMatch(atualizador[1], /localStorage\.removeItem|caches\.delete|\.unregister\(/);
 });
 
 test('Play Store: assetlinks.json existe e é válido', () => {
