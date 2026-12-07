@@ -1,9 +1,17 @@
 // =========================================================================
-// LOTOLAB — CLIENTE DE PUSH REAL EM SEGUNDO PLANO (WEB PUSH VAPID + TWA)
-// Registra inscrição PushManager no Service Worker e sincroniza com Supabase.
+// LOTOLAB — WEB PUSH REAL (VAPID + TWA)
 // =========================================================================
 (function () {
   'use strict';
+
+  const PREFERENCIAS_CHAVE = 'lotolab_push_preferences';
+  const MODALIDADES_SUPORTADAS = new Set(['megasena', 'lotofacil']);
+  const PREFERENCIAS_PADRAO = Object.freeze({
+    resultados: false,
+    acumulados: false,
+    conteudo: false,
+    modalidades: ['megasena']
+  });
 
   function base64UrlParaUint8Array(base64Url) {
     const pad = '='.repeat((4 - (base64Url.length % 4)) % 4);
@@ -14,6 +22,49 @@
     return out;
   }
 
+  function normalizarPreferencias(preferencias) {
+    const modalidades = Array.isArray(preferencias?.modalidades)
+      ? [...new Set(preferencias.modalidades.filter((modalidade) => MODALIDADES_SUPORTADAS.has(modalidade)))]
+      : [...PREFERENCIAS_PADRAO.modalidades];
+    return {
+      resultados: preferencias?.resultados === true,
+      acumulados: preferencias?.acumulados === true,
+      conteudo: preferencias?.conteudo === true,
+      modalidades
+    };
+  }
+
+  function temPreferencias(preferencias) {
+    return preferencias.resultados || preferencias.acumulados || preferencias.conteudo;
+  }
+
+  function preferencias() {
+    try {
+      const salvas = localStorage.getItem(PREFERENCIAS_CHAVE);
+      if (salvas) return normalizarPreferencias(JSON.parse(salvas));
+
+      // Preserva o opt-in anterior de lembretes de sorteio, sem incluir conteúdo.
+      if (localStorage.getItem('lotolab_aviso_20h30') === '1') {
+        return { resultados: true, acumulados: true, conteudo: false, modalidades: ['megasena'] };
+      }
+    } catch (error) {
+      console.warn('Não foi possível ler preferências de notificações:', error.message);
+    }
+    return { ...PREFERENCIAS_PADRAO, modalidades: [...PREFERENCIAS_PADRAO.modalidades] };
+  }
+
+  function salvarPreferencias(valor) {
+    const salvas = normalizarPreferencias(valor);
+    try {
+      localStorage.setItem(PREFERENCIAS_CHAVE, JSON.stringify(salvas));
+      localStorage.removeItem('lotolab_aviso_20h30');
+      return { ok: true, preferencias: salvas };
+    } catch (error) {
+      console.error('Não foi possível salvar preferências de notificações:', error.message);
+      return { ok: false, motivo: error.message };
+    }
+  }
+
   function suportado() {
     return typeof window !== 'undefined'
       && 'serviceWorker' in navigator
@@ -21,21 +72,22 @@
       && 'Notification' in window;
   }
 
-  async function salvarInscricaoNoSupabase(subscription) {
+  function chaveVapidConfigurada() {
+    return window.NASA_SUPABASE_CONFIG?.pushEnabled === true
+      && Boolean(window.NASA_SUPABASE_CONFIG?.vapidPublicKey);
+  }
+
+  async function salvarInscricaoNoSupabase(subscription, prefs) {
     const json = subscription.toJSON();
     const endpoint = json?.endpoint;
     const p256dh = json?.keys?.p256dh;
     const auth = json?.keys?.auth;
-    if (!endpoint || !p256dh || !auth) return false;
+    if (!endpoint || !p256dh || !auth) {
+      return { ok: false, motivo: 'A inscrição Push do aparelho está incompleta.' };
+    }
 
     const cliente = typeof window.obterClienteSupabase === 'function' ? window.obterClienteSupabase() : null;
-    if (!cliente) return false;
-
-    let userId = null;
-    try {
-      const { data } = await cliente.auth.getSession();
-      userId = data?.session?.user?.id || null;
-    } catch {}
+    if (!cliente) return { ok: false, motivo: 'A conexão com o serviço de notificações não está disponível.' };
 
     const plataforma = (window.matchMedia?.('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'))
       ? 'android_twa'
@@ -45,64 +97,98 @@
       p_endpoint: endpoint,
       p_p256dh: p256dh,
       p_auth: auth,
-      p_plataforma: plataforma
+      p_plataforma: plataforma,
+      p_preferencias: prefs
     });
 
-    return !error;
+    if (error) return { ok: false, motivo: error.message };
+    return { ok: true };
   }
 
-  async function ativar() {
-    if (!suportado()) return { ok: false, motivo: 'Navegador sem suporte a Push.' };
-    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-    if (perm !== 'granted') return { ok: false, motivo: 'Permissão negada pelo aparelho.' };
-
-    try { localStorage.setItem('lotolab_aviso_20h30', '1'); } catch {}
-
-    const vapidKey = window.NASA_SUPABASE_CONFIG?.vapidPublicKey || '';
-    if (!vapidKey) {
-      return { ok: true, modo: 'local', motivo: 'Alertas locais ativados (aguardando chave VAPID do servidor).' };
+  async function ativar(valor = preferencias()) {
+    const prefs = normalizarPreferencias(valor);
+    const salvo = salvarPreferencias(prefs);
+    if (!salvo.ok) return salvo;
+    if (!temPreferencias(prefs)) return desativar();
+    if (!suportado()) return { ok: false, motivo: 'Este navegador não oferece suporte a notificações Push.' };
+    if (!chaveVapidConfigurada()) {
+      return { ok: false, motivo: 'As notificações ainda não foram configuradas no servidor.' };
     }
 
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: base64UrlParaUint8Array(vapidKey)
-      });
+    try {
+      const permissao = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+      if (permissao !== 'granted') {
+        return { ok: false, motivo: 'A permissão de notificações foi negada no aparelho.' };
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlParaUint8Array(window.NASA_SUPABASE_CONFIG.vapidPublicKey)
+        });
+      }
+
+      const resultado = await salvarInscricaoNoSupabase(sub, prefs);
+      if (!resultado.ok) return resultado;
+      return { ok: true, modo: 'push_real' };
+    } catch (error) {
+      console.error('Não foi possível ativar notificações Push:', error.message);
+      return { ok: false, motivo: error.message };
     }
-    const salvo = await salvarInscricaoNoSupabase(sub);
-    return { ok: true, modo: salvo ? 'push_real' : 'local', endpoint: sub.endpoint };
   }
 
   async function desativar() {
-    try { localStorage.removeItem('lotolab_aviso_20h30'); } catch {}
-    if (!suportado()) return true;
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      if (sub) {
-        const endpoint = sub.endpoint;
-        await sub.unsubscribe();
-        const cliente = typeof window.obterClienteSupabase === 'function' ? window.obterClienteSupabase() : null;
-        if (cliente && endpoint) {
-          await cliente.rpc('desativar_push_subscription', { p_endpoint: endpoint });
-        }
-      }
-    } catch {}
-    return true;
-  }
+    const salvo = salvarPreferencias(PREFERENCIAS_PADRAO);
+    if (!salvo.ok) return salvo;
+    if (!suportado()) return { ok: true };
 
-  async function status() {
-    if (!suportado()) return { suportado: false, ativo: false };
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
-      return { suportado: true, permissao: Notification.permission, ativo: Boolean(sub), pushReal: Boolean(sub) };
-    } catch {
-      return { suportado: true, permissao: Notification.permission, ativo: false, pushReal: false };
+      if (!sub) return { ok: true };
+
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe();
+      const cliente = typeof window.obterClienteSupabase === 'function' ? window.obterClienteSupabase() : null;
+      if (!cliente) return { ok: false, motivo: 'A conexão com o serviço de notificações não está disponível.' };
+      const { error } = await cliente.rpc('desativar_push_subscription', { p_endpoint: endpoint });
+      if (error) return { ok: false, motivo: error.message };
+      return { ok: true };
+    } catch (error) {
+      console.error('Não foi possível desativar notificações Push:', error.message);
+      return { ok: false, motivo: error.message };
     }
   }
 
-  window.pushReal = { suportado, ativar, desativar, status };
+  async function status() {
+    const prefs = preferencias();
+    if (!suportado()) return { suportado: false, ativo: false, preferencias: prefs };
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      return {
+        suportado: true,
+        permissao: Notification.permission,
+        ativo: Boolean(sub),
+        preferencias: prefs
+      };
+    } catch (error) {
+      console.warn('Não foi possível consultar o estado das notificações:', error.message);
+      return { suportado: true, permissao: Notification.permission, ativo: false, preferencias: prefs };
+    }
+  }
+
+  window.pushReal = {
+    suportado,
+    ativar,
+    desativar,
+    status,
+    preferencias,
+    salvarPreferencias,
+    chaveVapidConfigurada
+  };
 })();

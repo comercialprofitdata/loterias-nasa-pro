@@ -1168,8 +1168,8 @@ function criarDrawerPerfilConfig() {
           <span>📲 Baixar app na Google Play</span>
           <span class="text-emerald-400 text-[10px]">Instalar →</span>
         </a>
-        <button type="button" id="drawer-btn-notificacoes" onclick="alternarLembreteSorteio();" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-xs font-bold text-cyan-300 flex items-center justify-between transition">
-          <span>🔔 Avisos às 20h30 (Dias de sorteio)</span>
+        <button type="button" id="drawer-btn-notificacoes" onclick="abrirPreferenciasPush();" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-xs font-bold text-cyan-300 flex items-center justify-between transition">
+          <span>🔔 Avisos e preferências</span>
           <span id="drawer-notif-status" class="text-[10px] font-mono text-slate-400">Ativar →</span>
         </button>
       </div>
@@ -1300,58 +1300,143 @@ function atualizarBannerConversaoWeb() {
   if (btnCriar) btnCriar.classList.toggle('hidden', !isVisitante);
 }
 
-function alternarLembreteSorteio() {
-  const atual = localStorage.getItem('lotolab_aviso_20h30') === '1';
-  if (!atual) {
-    if (window.pushReal && typeof window.pushReal.ativar === 'function') {
-      window.pushReal.ativar().then((res) => {
-        if (res.ok) {
-          if (typeof toast === 'function') toast(res.modo === 'push_real' ? '🔔 Push em segundo plano ativado!' : '🔔 Avisos de sorteio e Quiz ativados!', '✅');
-        } else if (typeof toast === 'function') {
-          toast('Ative as notificações nas configurações do celular para receber alertas.', '⚠️');
-        }
-        atualizarDadosDrawer();
-      });
+function abrirPreferenciasPush() {
+  if (!window.pushReal) {
+    if (typeof toast === 'function') toast('As notificações ainda não estão disponíveis neste aparelho.', 'ℹ️');
+    return;
+  }
+  document.getElementById('modal-preferencias-push')?.remove();
+
+  const preferencias = window.pushReal.preferencias();
+  const pushPronto = window.pushReal.chaveVapidConfigurada();
+  const fundo = document.createElement('div');
+  fundo.id = 'modal-preferencias-push';
+  fundo.className = 'fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4';
+  fundo.setAttribute('role', 'dialog');
+  fundo.setAttribute('aria-modal', 'true');
+  fundo.setAttribute('aria-labelledby', 'preferencias-push-titulo');
+  fundo.innerHTML = `
+    <section class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+      <h2 id="preferencias-push-titulo" class="text-lg font-black text-white">Escolha seus avisos</h2>
+      <p class="mt-1 text-xs leading-relaxed text-slate-300">Até 6 resumos de resultados por semana, agrupando os sorteios do dia, e 1 conteúdo semanal opcional. Você pode mudar ou pausar quando quiser.</p>
+      <div class="mt-4 space-y-3">
+        <label class="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-slate-200">
+          <input id="push-pref-resultados" type="checkbox" class="mt-0.5 accent-cyan-400" ${preferencias.resultados ? 'checked' : ''}>
+          <span><strong class="block text-white">Resultados oficiais</strong><span class="text-xs text-slate-400">Um resumo diário reúne os resultados oficiais das modalidades selecionadas.</span></span>
+        </label>
+        <fieldset class="rounded-xl border border-slate-700 bg-slate-950 p-3">
+          <legend class="px-1 text-xs font-bold text-slate-300">Modalidades nos resumos</legend>
+          <div class="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-200">
+            <label class="flex items-center gap-2"><input type="checkbox" name="push-pref-modalidade" value="megasena" class="accent-cyan-400" ${preferencias.modalidades.includes('megasena') ? 'checked' : ''}>Mega-Sena</label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="push-pref-modalidade" value="lotofacil" class="accent-cyan-400" ${preferencias.modalidades.includes('lotofacil') ? 'checked' : ''}>Lotofácil</label>
+          </div>
+        </fieldset>
+        <label class="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-slate-200">
+          <input id="push-pref-acumulados" type="checkbox" class="mt-0.5 accent-cyan-400" ${preferencias.acumulados ? 'checked' : ''}>
+          <span><strong class="block text-white">Quando acumular</strong><span class="text-xs text-slate-400">A informação acompanha o resumo do resultado; não enviamos um segundo alerta do mesmo sorteio.</span></span>
+        </label>
+        <label class="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-slate-200">
+          <input id="push-pref-conteudo" type="checkbox" class="mt-0.5 accent-cyan-400" ${preferencias.conteudo ? 'checked' : ''}>
+          <span><strong class="block text-white">Quiz e curiosidades</strong><span class="text-xs text-slate-400">No máximo um convite semanal, além dos resumos de resultados.</span></span>
+        </label>
+      </div>
+      <p id="push-pref-status" class="mt-3 min-h-8 text-xs text-slate-400" aria-live="polite">${pushPronto ? '' : 'As preferências podem ser salvas agora; a ativação do envio remoto aguarda a configuração do servidor.'}</p>
+      <div class="mt-4 flex gap-2">
+        <button type="button" id="push-pref-salvar" class="flex-1 rounded-xl bg-cyan-400 px-3 py-2.5 text-sm font-black text-slate-950">${pushPronto ? 'Salvar e ativar' : 'Salvar preferências'}</button>
+        <button type="button" id="push-pref-fechar" class="rounded-xl border border-slate-600 px-3 py-2.5 text-sm font-bold text-slate-200">Fechar</button>
+      </div>
+      <button type="button" id="push-pref-pausar" class="mt-3 w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:text-white">Pausar todos os avisos</button>
+    </section>
+  `;
+  document.body.appendChild(fundo);
+
+  const status = fundo.querySelector('#push-pref-status');
+  const fechar = () => fundo.remove();
+  fundo.addEventListener('click', (evento) => {
+    if (evento.target === fundo) fechar();
+  });
+  fundo.querySelector('#push-pref-fechar').addEventListener('click', fechar);
+
+  fundo.querySelector('#push-pref-salvar').addEventListener('click', async () => {
+    const escolhidas = {
+      resultados: fundo.querySelector('#push-pref-resultados').checked,
+      acumulados: fundo.querySelector('#push-pref-acumulados').checked,
+      conteudo: fundo.querySelector('#push-pref-conteudo').checked,
+      modalidades: [...fundo.querySelectorAll('input[name="push-pref-modalidade"]:checked')].map((input) => input.value)
+    };
+
+    if ((escolhidas.resultados || escolhidas.acumulados) && escolhidas.modalidades.length === 0) {
+      status.textContent = 'Selecione ao menos uma modalidade para receber resultados ou avisos de acumulado.';
       return;
     }
-  } else if (window.pushReal && typeof window.pushReal.desativar === 'function') {
-    window.pushReal.desativar().then(() => {
-      if (typeof toast === 'function') toast('🔕 Avisos desativados.', 'ℹ️');
-      atualizarDadosDrawer();
-    });
-    return;
-  }
-  if (!atual && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-    Notification.requestPermission().then((perm) => {
-      if (perm === 'granted') {
-        localStorage.setItem('lotolab_aviso_20h30', '1');
-        if (typeof toast === 'function') toast('🔔 Avisos de sorteio às 20h30 ativados!', '✅');
-        try {
-          new Notification('LotoLab · Lembretes ativados', {
-            body: 'Vamos avisar você às 20h30 nos dias de sorteio para conferir seus jogos.',
-            icon: './icon-192.png?v=3'
-          });
-        } catch (_) { }
-      } else {
-        localStorage.setItem('lotolab_aviso_20h30', '1');
-        if (typeof toast === 'function') toast('🔔 Lembrete interno às 20h30 ativado!', '✅');
+
+    const salvamento = window.pushReal.salvarPreferencias(escolhidas);
+    if (!salvamento.ok) {
+      status.textContent = `Não foi possível salvar as preferências: ${salvamento.motivo}`;
+      return;
+    }
+
+    if (!escolhidas.resultados && !escolhidas.acumulados && !escolhidas.conteudo) {
+      const resultado = await window.pushReal.desativar();
+      if (!resultado.ok) {
+        status.textContent = `Os avisos foram pausados neste aparelho, mas o servidor retornou um erro: ${resultado.motivo}`;
+        return;
       }
+      if (typeof toast === 'function') toast('Notificações pausadas.', 'ℹ️');
+      fechar();
       atualizarStatusNotifDrawer();
-    }).catch(() => { });
-    return;
-  }
-  localStorage.setItem('lotolab_aviso_20h30', atual ? '0' : '1');
-  if (typeof toast === 'function') toast(atual ? 'Avisos às 20h30 pausados.' : '🔔 Avisos às 20h30 ativados!', '🔔');
-  atualizarStatusNotifDrawer();
+      atualizarDadosDrawer();
+      return;
+    }
+
+    if (!window.pushReal.chaveVapidConfigurada()) {
+      status.textContent = 'Preferências salvas neste aparelho. O envio remoto será ativado quando a configuração do servidor for concluída.';
+      atualizarStatusNotifDrawer();
+      return;
+    }
+
+    const resultado = await window.pushReal.ativar(escolhidas);
+    if (!resultado.ok) {
+      status.textContent = resultado.motivo;
+      return;
+    }
+    if (typeof toast === 'function') toast('Preferências de notificação ativadas.', '✅');
+    fechar();
+    atualizarStatusNotifDrawer();
+    atualizarDadosDrawer();
+  });
+
+  fundo.querySelector('#push-pref-pausar').addEventListener('click', async () => {
+    const resultado = await window.pushReal.desativar();
+    if (!resultado.ok) {
+      status.textContent = `Não foi possível pausar os avisos no servidor: ${resultado.motivo}`;
+      return;
+    }
+    if (typeof toast === 'function') toast('Notificações pausadas.', 'ℹ️');
+    fechar();
+    atualizarStatusNotifDrawer();
+    atualizarDadosDrawer();
+  });
 }
-window.alternarLembreteSorteio = alternarLembreteSorteio;
+window.abrirPreferenciasPush = abrirPreferenciasPush;
+window.alternarLembreteSorteio = abrirPreferenciasPush;
 
 function atualizarStatusNotifDrawer() {
   const el = document.getElementById('drawer-notif-status');
   if (!el) return;
-  const ativo = localStorage.getItem('lotolab_aviso_20h30') === '1';
-  el.innerText = ativo ? 'Ativo ✓' : 'Ativar →';
-  el.className = ativo ? 'text-[10px] font-mono text-emerald-400 font-bold' : 'text-[10px] font-mono text-slate-400';
+  if (!window.pushReal) {
+    el.innerText = 'Indisponível';
+    return;
+  }
+  window.pushReal.status().then((estado) => {
+    if (!el.isConnected) return;
+    const selecionada = Object.values(estado.preferencias || {}).some(Boolean);
+    const pronto = window.pushReal.chaveVapidConfigurada();
+    el.innerText = estado.ativo ? 'Ativo ✓' : (selecionada ? (pronto ? 'Pausado' : 'Pendente') : 'Configurar →');
+    el.className = estado.ativo
+      ? 'text-[10px] font-mono text-emerald-400 font-bold'
+      : 'text-[10px] font-mono text-slate-400';
+  });
 }
 
 function verificarAlertaSorteio20h30() {

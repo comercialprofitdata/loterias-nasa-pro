@@ -20,8 +20,8 @@
 - [ ] **Google AdMob:** criar App ID + bloco discreto (e vídeo recompensado opcional) apenas para plano grátis.
 
 ## FASE 3 — Motor de Retenção: Push REAL em Segundo Plano + Android v10
-- [x] **Código de Push Real (custo R\$ 0) pronto:** `supabase/schema-push-notifications.sql`, `supabase/functions/enviar-push/index.ts` (Quiz 09h, Mega Acumulada 18h via CAIXA ao vivo, Resultado 21h15 e Broadcast Admin), `js/push-real.js` e `.github/workflows/push-diario.yml`.
-- [ ] **Ativar chaves VAPID** no Supabase (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_ADMIN_SECRET`) e no GitHub Actions (`PUSH_ADMIN_SECRET`) + colocar `vapidPublicKey` em `supabase/config.js`.
+- [x] **Fluxo e política de Push implementados:** opt-in por categoria e modalidade (Mega-Sena e Lotofácil), resultados oficiais agrupados em um resumo diário e até seis dias por aparelho por semana, com até um conteúdo semanal adicional. O acumulado acompanha o resultado do dia, sem alertas duplicados.
+- [ ] **Ativar Push em produção:** executar/atualizar `supabase/schema-push-notifications.sql`, publicar `enviar-push` e `delete-account`, confirmar segredos VAPID e `PUSH_ADMIN_SECRET`, validar uma inscrição de teste com consentimento e só então definir `PUSH_NOTIFICATIONS_ENABLED=true` no GitHub e `pushEnabled: true` em `supabase/config.js`.
 - [ ] **Android v10 (`2.4.0`):** ativar `enableNotifications: true` em `android/app/build.gradle` (TWA Notification Delegation), ajustar `In-App Updates` e publicar na Play Store via `npm run play:upload`.
 
 ## FASE 4 — Growth Loop & Escala (Harvard)

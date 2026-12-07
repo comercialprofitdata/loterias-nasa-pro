@@ -1,17 +1,15 @@
-name: Push Diário LotoLab (Quiz, Acumulado e Resultados)
+name: Push LotoLab (Resumo Diário e Conteúdo Semanal)
 
 on:
   schedule:
-    # 09:00 BRT (12:00 UTC) — Quiz diário todos os dias
-    - cron: '0 12 * * *'
-    # 18:00 BRT (21:00 UTC) — Alerta de Mega acumulada (Ter, Qui, Sáb)
-    - cron: '0 21 * * 2,4,6'
-    # 21:15 BRT (00:15 UTC dia seguinte) — Resultado oficial (Ter, Qui, Sáb)
-    - cron: '15 0 * * 3,5,0'
+    # 09:00 BRT (12:00 UTC) — Conteúdo semanal opcional aos domingos
+    - cron: '0 12 * * 0'
+    # 22:00 BRT (01:00 UTC dia seguinte) — Consulta resultados do dia, todos os dias
+    - cron: '0 1 * * *'
   workflow_dispatch:
     inputs:
       tipo:
-        description: 'Tipo do push (quiz, acumulado, resultado, manual)'
+        description: 'Tipo do push (quiz, acumulado, resultado_diario, manual)'
         required: true
         default: 'quiz'
       titulo:
@@ -27,27 +25,47 @@ jobs:
     env:
       SUPABASE_PUSH_URL: https://kwiagspkzrnculrvtrmp.supabase.co/functions/v1/enviar-push
       PUSH_ADMIN_SECRET: ${{ secrets.PUSH_ADMIN_SECRET }}
+      PUSH_NOTIFICATIONS_ENABLED: ${{ vars.PUSH_NOTIFICATIONS_ENABLED }}
     steps:
       - name: Determinar tipo de disparo
         id: modo
+        env:
+          INPUT_TYPE: ${{ github.event.inputs.tipo }}
         run: |
-          if [ -n "${{ github.event.inputs.tipo }}" ]; then
-            echo "tipo=${{ github.event.inputs.tipo }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "0 21 * * 2,4,6" ]; then
-            echo "tipo=acumulado" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "15 0 * * 3,5,0" ]; then
-            echo "tipo=resultado" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT_TYPE" ]; then
+            case "$INPUT_TYPE" in
+              quiz|acumulado|resultado|resultado_diario|manual) ;;
+              *) echo "Tipo de notificação inválido."; exit 1 ;;
+            esac
+            echo "tipo=$INPUT_TYPE" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 1 * * *" ]; then
+            echo "tipo=resultado_diario" >> "$GITHUB_OUTPUT"
           else
             echo "tipo=quiz" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Disparar Edge Function enviar-push
         run: |
-          if [ -z "$PUSH_ADMIN_SECRET" ]; then
-            echo "PUSH_ADMIN_SECRET ainda não configurada nos secrets do repositório — pulando disparo."
-            exit 0
+          if [ "$PUSH_NOTIFICATIONS_ENABLED" != "true" ]; then
+            echo "Push ainda não foi liberado: configure PUSH_NOTIFICATIONS_ENABLED=true após validar o backend."
+            exit 1
           fi
-          curl -fsS -X POST "$SUPABASE_PUSH_URL" \
+          if [ -z "$PUSH_ADMIN_SECRET" ]; then
+            echo "PUSH_ADMIN_SECRET ainda não configurada nos secrets do repositório."
+            exit 1
+          fi
+          resposta=$(node -e 'process.stdout.write(JSON.stringify({
+            tipo: process.env.PUSH_TYPE,
+            titulo: process.env.PUSH_TITLE || "",
+            corpo: process.env.PUSH_BODY || ""
+          }))')
+          retorno=$(curl -fsS -X POST "$SUPABASE_PUSH_URL" \
             -H "Content-Type: application/json" \
             -H "x-push-secret: $PUSH_ADMIN_SECRET" \
-            -d "{\"tipo\":\"${{ steps.modo.outputs.tipo }}\",\"titulo\":\"${{ github.event.inputs.titulo }}\",\"corpo\":\"${{ github.event.inputs.corpo }}\"}"
+            -d "$resposta")
+          echo "$retorno"
+          node -e 'const resultado = JSON.parse(process.argv[1]); if (resultado.ok !== true) { console.error(resultado.erro || `Falhas no envio: ${resultado.falhas ?? "desconhecidas"}`); process.exit(1); }' "$retorno"
+        env:
+          PUSH_TYPE: ${{ steps.modo.outputs.tipo }}
+          PUSH_TITLE: ${{ github.event.inputs.titulo }}
+          PUSH_BODY: ${{ github.event.inputs.corpo }}

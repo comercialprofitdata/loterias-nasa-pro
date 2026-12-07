@@ -10,6 +10,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import webpush from "npm:web-push@3.6.7"
+import {
+  MAX_PUSHES_PER_WEEK,
+  categoriaPush,
+  deveEnviarPush,
+  personalizarPayloadPush,
+  resultadoDisponivelNaData
+} from "../_shared/push-policy.js"
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -41,19 +48,55 @@ function formatarBRL(valor: number): string {
 }
 
 async function consultarUltimoCaixa(modalidade = "megasena") {
-  const urls = [
-    `https://servicebus2.caixa.gov.br/portaldeloterias/api/${modalidade}`,
-    `https://api.guidi.dev.br/loteria/${modalidade}/ultimo`
+  try {
+    const url = `https://servicebus2.caixa.gov.br/portaldeloterias/api/${modalidade}`
+    const res = await fetch(url, { headers: { Accept: "application/json" } })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.json()
+  } catch (error) {
+    console.error(`Não foi possível consultar a CAIXA para ${modalidade}:`, error)
+    throw new Error(`Consulta oficial da CAIXA falhou para ${modalidade}.`)
+  }
+}
+
+async function montarPayloadResultadoDiario() {
+  const hoje = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo"
+  }).format(new Date())
+  const modalidades = [
+    { id: "megasena", nome: "Mega-Sena" },
+    { id: "lotofacil", nome: "Lotofácil" }
   ]
-  for (const url of urls) {
-    try {
-      const res = await fetch(url, { headers: { Accept: "application/json" } })
-      if (res.ok) return await res.json()
-    } catch {
-      // tenta fallback
+  const respostas = await Promise.all(
+    modalidades.map(async (modalidade) => ({
+      modalidade,
+      dados: await consultarUltimoCaixa(modalidade.id)
+    }))
+  )
+  const resultadosPorModalidade: Record<string, Record<string, unknown>> = {}
+
+  for (const { modalidade, dados } of respostas) {
+    if (!resultadoDisponivelNaData(dados, hoje)) continue
+
+    const estimativa = Number(dados.valorEstimadoProximoConcurso || 0)
+    resultadosPorModalidade[modalidade.id] = {
+      disponivel: true,
+      nome: modalidade.nome,
+      concurso: dados.numero,
+      dezenas: dados.listaDezenas.join(" · "),
+      acumulado: Boolean(dados.acumulado),
+      estimativa,
+      estimativaFormatada: estimativa > 0 ? formatarBRL(estimativa) : ""
     }
   }
-  return null
+
+  if (Object.keys(resultadosPorModalidade).length === 0) return null
+  return {
+    title: "🎯 Resultados oficiais de hoje",
+    body: "Confira os resultados oficiais das modalidades que você selecionou.",
+    url: "./#carteira",
+    resultadosPorModalidade
+  }
 }
 
 async function montarPayload(tipo: string, body: Record<string, unknown>) {
@@ -67,37 +110,14 @@ async function montarPayload(tipo: string, body: Record<string, unknown>) {
 
   if (tipo === "quiz") {
     return {
-      title: "🧪 Quiz do Dia no LotoLab",
-      body: "Nova pergunta disponível! Acerte para ganhar +10 Tokens (20 Tokens = +1 geração extra).",
+      title: "🧪 Quiz e curiosidade no LotoLab",
+      body: "Uma curiosidade de matemática e loterias espera por você. Responda no seu ritmo.",
       url: "./#lotolab-quiz-noticias"
     }
   }
 
-  if (tipo === "acumulado") {
-    const dados = await consultarUltimoCaixa("megasena")
-    const premio = Number(dados?.valorEstimadoProximoConcurso || 0)
-    const concurso = dados?.numeroConcursoProximo || ""
-    const acumulado = Boolean(dados?.acumulado)
-    if (!premio && !acumulado) {
-      return null // não incomoda o usuário se API falhou sem dados
-    }
-    const textoPremio = premio > 0 ? formatarBRL(premio) : "prêmio acumulado"
-    return {
-      title: acumulado ? `🔥 Mega-Sena ACUMULOU: ${textoPremio}!` : `🍀 Mega-Sena #${concurso}: ${textoPremio}`,
-      body: "Sorteio hoje às 20h. Gere seu jogo calibrado ou monte seu bolão no LotoLab.",
-      url: "./"
-    }
-  }
-
-  if (tipo === "resultado") {
-    const dados = await consultarUltimoCaixa("megasena")
-    const conc = dados?.numero ? `#${dados.numero}` : ""
-    const dezenas = Array.isArray(dados?.listaDezenas) ? dados.listaDezenas.join(" · ") : ""
-    return {
-      title: `🎯 Resultado Mega-Sena ${conc}`.trim(),
-      body: dezenas ? `Dezenas: ${dezenas}. Toque para conferir sua carteira.` : "Novo resultado oficial disponível. Toque para conferir.",
-      url: "./#carteira"
-    }
+  if (tipo === "resultado_diario" || tipo === "resultado" || tipo === "acumulado") {
+    return await montarPayloadResultadoDiario()
   }
 
   return {
@@ -121,8 +141,21 @@ serve(async (req) => {
       return responder({ erro: "Chaves VAPID não configuradas no Supabase" }, 503)
     }
 
-    const body = await req.json().catch(() => ({}))
-    const tipo = String(body.tipo || "manual")
+    let body: Record<string, unknown>
+    try {
+      const recebido: unknown = await req.json()
+      if (!recebido || typeof recebido !== "object" || Array.isArray(recebido)) {
+        return responder({ ok: false, erro: "O corpo da requisição deve ser um objeto JSON." }, 400)
+      }
+      body = recebido as Record<string, unknown>
+    } catch {
+      return responder({ ok: false, erro: "O corpo da requisição contém JSON inválido." }, 400)
+    }
+
+    const tipo = typeof body.tipo === "string" ? body.tipo : ""
+    if (!["manual", "quiz", "acumulado", "resultado", "resultado_diario"].includes(tipo)) {
+      return responder({ ok: false, erro: "Tipo de notificação inválido." }, 400)
+    }
     const payload = await montarPayload(tipo, body)
     if (!payload) {
       return responder({ ok: true, enviados: 0, motivo: "Sem gatilho elegível agora" })
@@ -132,7 +165,7 @@ serve(async (req) => {
 
     const { data: inscritos, error } = await admin
       .from("push_subscriptions")
-      .select("endpoint, p256dh, auth")
+      .select("endpoint, p256dh, auth, preferencias")
       .eq("ativo", true)
 
     if (error) return responder({ erro: error.message }, 500)
@@ -140,27 +173,72 @@ serve(async (req) => {
     const lista = inscritos || []
     let enviados = 0
     let expirados = 0
-    const jsonPayload = JSON.stringify(payload)
-
-    await Promise.allSettled(
+    let ignorados = 0
+    let limitados = 0
+    let falhas = 0
+    await Promise.all(
       lista.map(async (sub) => {
+        if (!deveEnviarPush(sub.preferencias, tipo, payload)) {
+          ignorados++
+          return
+        }
+
+        const personalizado = personalizarPayloadPush(sub.preferencias, tipo, payload)
+        if (!personalizado) {
+          ignorados++
+          return
+        }
+
+        const { data: reservado, error: erroReserva } = await admin.rpc("reservar_push_semanal", {
+          p_endpoint: sub.endpoint,
+          p_categoria: categoriaPush(tipo),
+          p_limite: MAX_PUSHES_PER_WEEK
+        })
+        if (erroReserva) {
+          falhas++
+          console.error("Não foi possível aplicar o limite semanal de push:", erroReserva.message)
+          return
+        }
+        if (!reservado) {
+          limitados++
+          return
+        }
+
         try {
+          const { resultadoBody, acumuladoTitle, acumuladoBody, ...notificacao } = personalizado
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            jsonPayload
+            JSON.stringify(notificacao)
           )
           enviados++
         } catch (err: unknown) {
           const status = (err as { statusCode?: number })?.statusCode
           if (status === 404 || status === 410) {
             expirados++
-            await admin.from("push_subscriptions").delete().eq("endpoint", sub.endpoint)
+            const { error: erroRemocao } = await admin.from("push_subscriptions").delete().eq("endpoint", sub.endpoint)
+            if (erroRemocao) {
+              falhas++
+              console.error("Não foi possível remover inscrição Push expirada:", erroRemocao.message)
+            }
+          } else {
+            falhas++
+            console.error("Falha ao enviar notificação Push:", err)
           }
         }
       })
     )
 
-    return responder({ ok: true, tipo, totalBase: lista.length, enviados, expirados, payload })
+    return responder({
+      ok: falhas === 0,
+      tipo,
+      totalBase: lista.length,
+      enviados,
+      ignorados,
+      limitados,
+      expirados,
+      falhas,
+      payload
+    })
   } catch (err) {
     return responder({ erro: err instanceof Error ? err.message : "Erro ao enviar push" }, 500)
   }

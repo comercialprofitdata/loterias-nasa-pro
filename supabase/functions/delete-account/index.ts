@@ -3,8 +3,8 @@
 // Dois caminhos, porque só um deles pode provar quem está pedindo:
 //
 //  POST com Authorization: Bearer <jwt>  -> apaga imediatamente
-//     A sessão prova a titularidade. Remove perfil, assinaturas, leads e o
-//     próprio usuário do auth.
+//     A sessão prova a titularidade. Remove perfil, assinaturas, leads,
+//     inscrições de Push e o próprio usuário do auth.
 //
 //  POST { email } sem JWT               -> registra solicitação
 //     Vem da página pública exigida pelo Google Play. Sem sessão não há como
@@ -63,6 +63,13 @@ async function apagarDadosDoUsuario(userId: string, email: string) {
     .eq("user_id", userId)
   if (erroAssinaturas) throw new Error(`subscriptions: ${erroAssinaturas.message}`)
   etapas.push("assinaturas")
+
+  const { error: erroPush } = await admin
+    .from("push_subscriptions")
+    .delete()
+    .eq("user_id", userId)
+  if (erroPush) throw new Error(`push_subscriptions: ${erroPush.message}`)
+  etapas.push("inscrições de notificações")
 
   // audit_logs referencia o usuário com ON DELETE SET NULL: o registro de
   // auditoria permanece, mas deixa de ser vinculável a uma pessoa.

@@ -308,25 +308,6 @@ function obterMancheteDinamicaCaixa() {
 function renderizarAvisosQuizENoticias() {
   // Foco 100% em JOGAR no topo da Home: remove qualquer barra que empurre o Hero para baixo
   document.getElementById('lotolab-avisos-topo')?.remove();
-
-  const estado = lerEstadoQuiz();
-  const qHoje = QUIZ_PERGUNTAS[perguntaDoDiaIndex()];
-  const quizPendente = typeof estado.respondidas[qHoje.id] !== 'number';
-
-  // Dispara notificação local se o usuário ativou os avisos no menu
-  const diaHoje = new Date().toISOString().slice(0, 10);
-  if (localStorage.getItem('lotolab_aviso_20h30') === '1'
-      && localStorage.getItem('lotolab_notif_quiz_dia') !== diaHoje
-      && typeof Notification !== 'undefined' && Notification.permission === 'granted'
-      && quizPendente) {
-    localStorage.setItem('lotolab_notif_quiz_dia', diaHoje);
-    try {
-      new Notification('🧪 Novo Quiz LotoLab disponível!', {
-        body: `${qHoje.pergunta} (+10 Tokens)`,
-        icon: './icon-192.png?v=3'
-      });
-    } catch (_) {}
-  }
 }
 
 function renderizarCardQuizENoticias() {
