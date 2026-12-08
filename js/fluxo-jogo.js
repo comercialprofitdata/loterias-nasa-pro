@@ -597,3 +597,61 @@ function ligarRevisao() {
   window.renderizarRevisaoDoJogo?.();
   window.renderizarGastos?.();
 }
+
+// Depois de "Gerar jogo", leva a tela até os números gerados.
+// No celular o bloco "Seu jogo" ficava abaixo da dobra: a pessoa via só o
+// aviso "1 aposta gerada!" e não o próprio jogo (só 11% salvavam em 12/2026).
+// Não move nenhum botão; se os números já estão à vista, não rola.
+function mostrarJogoGerado() {
+  const display = document.getElementById('display-meu-jogo');
+  if (!display || !display.offsetParent) return;
+  const alvo = display.closest('.rounded-3xl')?.querySelector('.fluxo-titulo') || display;
+  const topoFixo = document.getElementById('nasa-unified-topbar')?.getBoundingClientRect().bottom || 64;
+  const rodapeFixo = document.getElementById('bottom-tab-bar')?.getBoundingClientRect().height || 72;
+  const caixaAlvo = alvo.getBoundingClientRect();
+  const caixaNumeros = display.getBoundingClientRect();
+  if (caixaAlvo.top >= topoFixo && caixaNumeros.bottom <= window.innerHeight - rodapeFixo) return;
+  const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: window.scrollY + caixaAlvo.top - topoFixo - 12, behavior: suave ? 'smooth' : 'auto' });
+}
+window.mostrarJogoGerado = mostrarJogoGerado;
+
+document.addEventListener('click', (evento) => {
+  const botao = evento.target.closest?.('button');
+  if (!botao || !botao.querySelector('#txt-btn-gerar-principal')) return;
+  // Espera a geração e a animação das bolas terminarem de desenhar.
+  setTimeout(mostrarJogoGerado, 450);
+});
+
+// Atalho de salvar logo abaixo dos números. Depois de gerar, a tela rola até
+// o jogo e o botão "Salvar jogo" original fica acima; este atalho só aperta
+// esse botão, então salvar, escolher a Virada e o texto "Salvo" são os mesmos.
+function montarAtalhoSalvar() {
+  const display = document.getElementById('display-meu-jogo');
+  const original = document.getElementById('txt-btn-joguei-jogo')?.closest('button');
+  if (!display || !original || document.getElementById('fluxo-atalho-salvar')) return;
+
+  const atalho = document.createElement('div');
+  atalho.id = 'fluxo-atalho-salvar';
+  atalho.className = 'fluxo-atalho-salvar';
+  atalho.innerHTML = '<span class="fluxo-atalho-texto">💾 Salve para conferir com 1 toque depois do sorteio.</span>'
+    + '<button type="button" class="fluxo-atalho-botao">Salvar jogo</button>';
+  display.after(atalho);
+
+  const botao = atalho.querySelector('button');
+  const texto = atalho.querySelector('.fluxo-atalho-texto');
+  const rotulo = document.getElementById('txt-btn-joguei-jogo');
+  botao.addEventListener('click', () => original.click());
+
+  const sincronizar = () => {
+    const temJogo = display.querySelectorAll('*').length > 0 && display.textContent.trim() !== '';
+    atalho.hidden = !temJogo;
+    const salvo = /salvo/i.test(rotulo?.textContent || '');
+    botao.textContent = salvo ? 'Ver na Carteira' : 'Salvar jogo';
+    texto.textContent = salvo ? '✅ Jogo salvo na Carteira.' : '💾 Salve para conferir com 1 toque depois do sorteio.';
+  };
+  if (rotulo) new MutationObserver(sincronizar).observe(rotulo, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(sincronizar).observe(display, { childList: true });
+  sincronizar();
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(montarAtalhoSalvar, 60));

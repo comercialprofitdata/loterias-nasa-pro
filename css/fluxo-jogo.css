@@ -385,3 +385,10 @@ html:not(.dark) .bv-idade { color: #334155; }
 html:not(.dark) .bv-icone { background: #ffffff; border-color: #cbd5e1; color: #059669; }
 html:not(.dark) .pagamento-rotulo { color: #334155; }
 html:not(.dark) .pagamento-opcoes span { border-color: #cbd5e1; color: #0f172a; background: #f8fafc; }
+
+/* Atalho de salvar logo abaixo dos números (js/fluxo-jogo.js: montarAtalhoSalvar) */
+.fluxo-atalho-salvar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(16, 185, 129, .08); border: 1px solid rgba(16, 185, 129, .35); }
+.fluxo-atalho-salvar[hidden] { display: none; }
+.fluxo-atalho-texto { font-size: 12px; line-height: 1.35; color: #cbd5e1; }
+.fluxo-atalho-botao { flex-shrink: 0; padding: 8px 14px; border-radius: 12px; background: #10b981; color: #022c22; font-weight: 800; font-size: 13px; }
+html:not(.dark) .fluxo-atalho-texto { color: #334155; }
