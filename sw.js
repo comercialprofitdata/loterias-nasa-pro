@@ -3,8 +3,8 @@
 // Estratégia: Cache-First para assets estáticos, Network-First para dados
 // =========================================================================
 
-const CACHE_NAME = 'loterias-nasa-pro-v20261208.4';
-const CACHE_STATIC = 'nasa-static-v20261208.4';
+const CACHE_NAME = 'loterias-nasa-pro-v20261208.5';
+const CACHE_STATIC = 'nasa-static-v20261208.5';
 
 // Assets críticos para funcionamento offline
 const ASSETS_TO_CACHE = [

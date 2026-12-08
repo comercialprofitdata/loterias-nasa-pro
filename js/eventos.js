@@ -30,7 +30,15 @@ function enviarAoAnalytics(evento, detalhe) {
   } catch (_) { }
 }
 
+// Um link de recuperação de senha chegou a gravar "access_token=..." como
+// detalhe. Qualquer coisa com cara de token ou endereço é descartada.
+function detalheSeguro(detalhe) {
+  const texto = String(detalhe ?? '');
+  return /token|eyJ|[=&#@]/i.test(texto) ? 'removido' : texto;
+}
+
 async function registrarEvento(evento, detalhe = '') {
+  detalhe = detalheSeguro(detalhe);
   enviarAoAnalytics(evento, detalhe);
   const cliente = typeof obterClienteSupabase === 'function' ? obterClienteSupabase() : null;
   if (!cliente) {
@@ -72,7 +80,8 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
   acompanhar('gerarApostaNasaComMatriz4x4', 'gerou_jogo');
   acompanhar('marcarComoJogadoProximoConcurso', 'salvou_jogo');
   acompanhar('conferirTodosBilhetesSalvos', 'conferiu_jogos');
-  acompanhar('calcularRateioBolao', 'usou_bolao');
+  // calcularRateioBolao não é acompanhado: ela roda sozinha a cada atualização
+  // de tela e na Carteira, então "usou_bolao" contava quem nunca abriu o bolão.
   acompanhar('abrirCadastroVisitante', 'viu_cadastro');
   acompanhar('entrarComoVisitanteGratis', 'concluiu_cadastro');
   acompanhar('abrirOrcamento', 'abriu_limite');

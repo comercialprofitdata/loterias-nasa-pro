@@ -87,7 +87,10 @@ async function criarConta(evento) {
     toast(excesso
       ? 'Muita gente se cadastrando agora. Tente de novo em alguns minutos; seus dados estão certos.'
       : (error ? 'Não foi possível criar a conta. Confira os dados.' : 'Este e-mail já tem conta. Toque em Entrar.'), '⚠️');
-    window.registrarEvento?.(excesso ? 'cadastro_limite_email' : 'cadastro_falhou');
+    // Guarda o motivo (código do Supabase, sem dados da pessoa) para
+    // descobrir por que os cadastros falham.
+    const motivo = error ? String(error.code || error.status || 'erro').slice(0, 40) : 'email_ja_existe';
+    window.registrarEvento?.(excesso ? 'cadastro_limite_email' : 'cadastro_falhou', motivo);
     return;
   }
   const consentimentoEm = new Date().toISOString();
