@@ -14,7 +14,6 @@ Novidades da versão 2.5.0:
 • Todos os recursos estão disponíveis gratuitamente, sem planos ou compras no aplicativo.
 • Gere e salve jogos, organize bolões e confira resultados sem precisar criar uma conta.
 • Conta opcional para sincronização entre dispositivos.
-• Esta versão ainda não exibe anúncios.
 ```
 
 **Descrição completa:**
@@ -59,12 +58,13 @@ No Google Play Console (*Crescer > Presença na loja > Configurações da loja >
 
 ## Monetização e compras
 - O modelo atual é gratuito. Não criar SKUs, planos, cupons ou compras no aplicativo.
-- A versão 2.5.0 ainda não exibe anúncios. Não declarar anúncios na Play Console até que uma versão com publicidade esteja integrada e publicada.
+- Desde 08/12/2026 o app exibe **um único banner do Google AdSense** no fim da tela Início (`js/anuncios.js`, editor `pub-8085841865398374`, bloco `1468278612`). Anúncios automáticos ficam **desligados** no AdSense. Como o app é TWA, o banner vem do site e não exigiu AAB novo; AdMob não funciona em TWA.
+- A declaração "Contém anúncios" e a Segurança dos dados (local aproximado, interações no app e IDs do dispositivo, coletados e compartilhados para publicidade) foram enviadas no envio 8 da Play Console em 08/12/2026. **Não desfazer** enquanto o banner existir.
 - A remoção da cobrança no app não cancela automaticamente assinaturas antigas nem gera reembolso. Verificar contratos ativos e orientar clientes a gerenciar assinaturas Google Play na Play Store; contratos de outros provedores seguem o canal de atendimento correspondente.
 
 ## Checklist de Declarações no Console
 - **Categoria:** Ferramentas ou Produtividade (sem usar "Jogos").
-- **Anúncios na versão 2.5.0:** Não contém; reavaliar somente quando a publicidade estiver integrada.
+- **Anúncios:** Sim, contém (AdSense, desde 08/12/2026).
 - **Público-alvo:** 18+ ("Restringir acesso de menores" ativado).
 - **Apps do governo:** Não.
 - **Jogos de azar com dinheiro real:** Não (não aceita apostas nem movimenta dinheiro).

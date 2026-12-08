@@ -70,7 +70,8 @@ Abra o **`⏳ Simulador de Desempenho Histórico`** para ver instantaneamente qu
 Todos os recursos do aplicativo são gratuitos, sem limite de plano ou período
 de teste. É possível gerar, analisar, salvar e organizar jogos sem criar conta.
 Sem login, os dados da carteira ficam no aparelho; a conta é opcional e permite
-sincronização entre aparelhos. A versão atual ainda não exibe anúncios.
+sincronização entre aparelhos. O app mostra um único anúncio discreto, no fim
+da tela Início, identificado como "Publicidade".
 
 ---
 

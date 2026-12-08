@@ -11,8 +11,8 @@ gratuitamente e não deve receber novas vendas, SKUs de assinatura ou cupons VIP
 - As telas de checkout e paywall não são carregadas.
 - O cancelamento de renovações contratadas anteriormente continua acessível
   pelo menu da conta; também pode ser solicitado pelo suporte.
-- A versão atual ainda não exibe anúncios. Não declarar anúncios na Play Store
-  até uma versão com publicidade estar implementada e testada.
+- Desde 08/12/2026 o app exibe um único banner do AdSense no fim da tela Início;
+  a declaração de anúncios e a Segurança dos dados foram atualizadas na Play Console.
 
 ## Próximos passos externos
 

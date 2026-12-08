@@ -160,8 +160,8 @@ microfone, contatos ou armazenamento externo. Nada a justificar no Console.
 **Monetização atual**
 
 - O acesso é gratuito; não criar SKUs nem habilitar novas compras ou assinaturas.
-- A versão atual não exibe anúncios. Só atualizar a declaração de anúncios após
-  integrar, testar e publicar uma versão com publicidade.
+- Desde 08/12/2026 há um único banner do AdSense no fim da tela Início
+  (anúncios automáticos desligados). Declaração de anúncios: Sim.
 
 **Backend no ar** (ver `BACKEND_SETUP.md`)
 

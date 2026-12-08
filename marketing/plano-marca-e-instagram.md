@@ -83,7 +83,7 @@ As metas serão definidas depois das 2 primeiras semanas, porque ainda não há 
 ## Modelo atual
 - Todos os recursos disponíveis gratuitamente, sem planos, limite de teste, cupons ou compras no app.
 - Conta opcional para sincronização entre dispositivos.
-- A versão atual não exibe anúncios; não declarar publicidade na Play Console antes de publicar uma versão com anúncios.
+- Desde 08/12/2026 o app tem um único banner do AdSense no fim da tela Início, já declarado na Play Console.
 
 ## Calendário
 As artes e legendas estão em `marketing/instagram/`. A ordem está em `instagram-posts.json`.

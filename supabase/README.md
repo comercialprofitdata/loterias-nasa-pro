@@ -3,9 +3,9 @@
 ## Projetos e seguranca
 
 - Projeto LotoLab: `nphtzdepmvsqcryomnfu`, em Sao Paulo.
-- Projeto existente ProfitData/DREASY: `kwiagspkzrnculrvtrmp`. Ele continua sendo usado pelo app atual e pelos dados DREASY; nenhuma carga LotoLab foi escrita nele.
+- Projeto existente ProfitData/DREASY: `kwiagspkzrnculrvtrmp`. Desde 08/12/2026 serve so ao DREASY e como rollback do LotoLab.
 - A CLI local esta vinculada ao projeto LotoLab. Confirme `supabase/.temp/project-ref` antes de qualquer comando remoto.
-- `config.js` ainda aponta para o projeto antigo. Nao altere essa configuracao nem faca cutover antes das etapas abaixo.
+- `config.js` aponta para o LotoLab desde o cutover de 08/12/2026 (ver `BACKEND_SETUP.md`).
 - Nunca coloque `service_role` ou credenciais de banco no navegador, no Git ou em arquivos publicos.
 - A separacao foi feita sem Docker.
 
@@ -37,7 +37,7 @@ As contas existentes foram preservadas; nao e necessario recadastrar. As sessoes
 
 Uma referencia de usuario na carteira nao corresponde a nenhum Auth user ja na origem. Ela foi mantida sem associacao artificial; investigar essa linha antes do cutover.
 
-**Ainda nao houve cutover:** o app continua usando o projeto antigo. Antes de trocar `supabase/config.js`, faca uma sincronizacao final dos dados, valide login e fluxos reais, configure OAuth Google, Edge Functions, secrets e agendamentos necessarios e prepare rollback. Mantenha o projeto antigo ativo para rollback e para DREASY.
+**Cutover feito em 08/12/2026:** a sincronizacao final foi feita com `node scripts/sincronizar-lotolab.mjs --aplicar` (sem `--aplicar` ele so compara). O script faz upsert pela chave primaria, preserva ids de colunas `identity` e nunca apaga no destino. Nao rode mais a sincronizacao depois do cutover: o LotoLab agora e a origem e o script sobrescreveria dados novos com os antigos. Mantenha o projeto antigo ativo para rollback e para DREASY.
 
 ## Google Play
 
