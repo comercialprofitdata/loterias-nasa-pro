@@ -2913,3 +2913,10 @@ html:not(.dark) #view-auditoria button.bg-slate-800:hover {
   background-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
+
+/* Banner do AdSense no fim da tela Início (js/anuncios.js).
+   Sem anúncio carregado, não ocupa espaço nem mostra o rótulo. */
+.lotolab-anuncio { display: block; margin: 16px 0 8px; text-align: center; }
+.lotolab-anuncio-rotulo { display: none; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; margin-bottom: 4px; }
+.lotolab-anuncio:has(ins[data-ad-status="filled"]) .lotolab-anuncio-rotulo { display: block; }
+.lotolab-anuncio ins[data-ad-status="unfilled"] { display: none !important; }
