@@ -2,21 +2,10 @@
 
 > **Link padrão da bio / CTA:** `https://loterias.pd.dev.br/baixar.html` (detecta Android → Google Play e iPhone → Web App grátis).
 
-## Oferta por Direct: 1 ano de acesso VIP
-**Legenda para publicar:** Quer 1 ano de acesso PRO no LotoLab (Mega-Sena, Lotofácil, Quina, Lotomania e Dia de Sorte)? Mande **“VIP”** no Direct para receber seu código. São até 100 resgates, um por aparelho; cada acesso vale 365 dias após a ativação. O app não prevê resultados nem garante prêmios. Baixe pelo link na bio (`loterias.pd.dev.br/baixar.html`). +18
-
-**Hashtags:** #LotoLab #VIP #MegaSena #Lotofacil #Quina #Lotomania #DiaDeSorte #JogoResponsavel #Loterias
-
-**Resposta privada para enviar no Direct:** Seu código é **INSTAVIP100**. Baixe ou abra por este link: https://loterias.pd.dev.br/?vip=INSTAVIP100. São até 100 resgates, um por aparelho; o acesso vale 365 dias após a ativação. Não publique o código.
-
-**Antes de divulgar:** execute `supabase/RODAR-CUPOM-INSTAGRAM.sql` no SQL Editor do Supabase. O limite é de 100 aparelhos, não de 100 pessoas verificadas.
-
----
-
 ## Dia 1: Jogue com ciência, não no achismo
 O LotoLab reúne **Mega-Sena, Lotofácil, Quina, Lotomania e Dia de Sorte** em um só app: cálculo exato de chances e custos, bolão com Chave Pix e cobrança no WhatsApp, carteira e conferência oficial. As estatísticas descrevem o passado — não preveem o próximo sorteio nem aumentam suas chances.
 
-📲 **Teste grátis agora:** link na bio (`loterias.pd.dev.br/baixar.html`) ou mande **“VIP”** no Direct para concorrer a 1 ano PRO. +18
+📲 **Use todos os recursos gratuitamente:** link na bio (`loterias.pd.dev.br/baixar.html`). +18
 
 **Hashtags:** #LotoLab #MegaSena #Lotofacil #Quina #Estatistica #JogoResponsavel #Loterias
 
@@ -77,7 +66,7 @@ Sim. Cada combinação simples tem exatamente a mesma probabilidade matemática,
 **Hashtags:** #LotoLab #MegaSena #Matematica #Probabilidade #MitosDasLoterias #JogoResponsavel
 
 ## Dia 22: Chega de planilha para organizar Bolão
-No LotoLab você monta os jogos do bolão (até 50 jogos no PRO), coloca sua **Chave Pix**, controla quem já pagou, cobra os pendentes no WhatsApp em 1 toque e divide o prêmio por cota na hora da conferência. *(O app não recebe nem movimenta dinheiro.)*
+No LotoLab você monta os jogos do bolão (até 50 jogos), coloca sua **Chave Pix**, controla quem já pagou, cobra os pendentes no WhatsApp em 1 toque e divide o prêmio por cota na hora da conferência. *(O app não recebe nem movimenta dinheiro.)*
 
 📲 **Monte o bolão da firma ou da família grátis:** link na bio (`loterias.pd.dev.br/baixar.html`). +18
 

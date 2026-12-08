@@ -33,13 +33,7 @@ function pedirContaParaComprar(plano) {
 window.pedirContaParaComprar = pedirContaParaComprar;
 
 function retomarCompra() {
-  const plano = sessionStorage.getItem('meu_volante_plano_pendente');
-  if (!plano || window.contextoLoja?.ativo?.()) return;
   sessionStorage.removeItem('meu_volante_plano_pendente');
-  setTimeout(() => {
-    window.abrirModalUpgrade?.('retomar');
-    window.mostrarCheckoutReal?.(plano);
-  }, 800);
 }
 
 function acaoContaNoMenu() {

@@ -193,18 +193,6 @@ function marcarComoJogadoProximoConcurso() {
 
   if (!Array.isArray(carteiraJogos)) carteiraJogos = [];
 
-  const ehPro = (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro') ||
-                (typeof usuarioSessao !== 'undefined' && (usuarioSessao?.tipo === 'master_founder' || usuarioSessao?.tipo === 'vip_convidado' || usuarioSessao?.plano === 'pro'));
-
-  if (!ehPro && carteiraJogos.length >= 10) {
-    if (typeof abrirModalPaywall === 'function') {
-      abrirModalPaywall('carteira_limite');
-    } else if (typeof toast === 'function') {
-      toast('Limite de 10 jogos do plano grátis atingido. Veja os planos para salvar jogos ilimitados.', '⚠️');
-    }
-    return;
-  }
-
   // Cenário 1: Há múltiplos jogos gerados (Lote de 2, 3 ou 5)
   if (typeof loteApostasGeradas !== 'undefined' && Array.isArray(loteApostasGeradas) && loteApostasGeradas.length > 1) {
     const totalJogos = loteApostasGeradas.length;
@@ -278,18 +266,6 @@ function salvarJogoAtivoNaCarteira() {
   const infoSorteio = destinoJogo;
 
   if (!Array.isArray(carteiraJogos)) carteiraJogos = [];
-
-  const ehPro = (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro') ||
-                (typeof usuarioSessao !== 'undefined' && (usuarioSessao?.tipo === 'master_founder' || usuarioSessao?.tipo === 'vip_convidado' || usuarioSessao?.plano === 'pro'));
-
-  if (!ehPro && carteiraJogos.length >= 10) {
-    if (typeof abrirModalPaywall === 'function') {
-      abrirModalPaywall('carteira_limite');
-    } else if (typeof toast === 'function') {
-      toast('Limite de 10 jogos do plano grátis atingido. Veja os planos para salvar jogos ilimitados.', '⚠️');
-    }
-    return;
-  }
 
   // Se houver lote com múltiplos jogos gerados, salva todos
   if (typeof loteApostasGeradas !== 'undefined' && Array.isArray(loteApostasGeradas) && loteApostasGeradas.length > 1) {

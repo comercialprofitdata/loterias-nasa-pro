@@ -79,6 +79,30 @@ test('o rótulo do dia não empurra o domingo para terça', () => {
   assert.match(formatar('15/11/2026', 'megasena', new Date(2026, 10, 15, 11, 30, 0)), /apuração/);
 });
 
+test('o cache de sorteios só é considerado atual se as duas modalidades estiverem recentes', () => {
+  const funcao = recorte(sorteios, 'function sorteiosCacheAtual(', '\nfunction salvarUltimoSorteio');
+  const cacheAtual = new Function(
+    'SORTEIOS_CACHE_MAX_AGE_MS',
+    `${funcao}\nreturn sorteiosCacheAtual;`
+  )(30 * 60 * 1000);
+  const agora = new Date('2026-12-08T12:00:00.000Z');
+  const linhas = ['megasena', 'lotofacil'].map((modalidade) => ({
+    modalidade,
+    data_atualizacao: '2026-12-08T11:45:00.000Z'
+  }));
+
+  assert.equal(cacheAtual(linhas, agora), true);
+  assert.equal(cacheAtual(linhas.slice(0, 1), agora), false);
+  assert.equal(cacheAtual([
+    ...linhas.slice(0, 1),
+    { ...linhas[1], data_atualizacao: '2026-12-08T11:00:00.000Z' }
+  ], agora), false);
+  assert.equal(cacheAtual([
+    ...linhas.slice(0, 1),
+    { ...linhas[1], data_atualizacao: '2026-12-08T12:01:00.000Z' }
+  ], agora), false);
+});
+
 test('jogos salvos com duas datas ficam só com a data oficial', () => {
   const funcao = recorte(compartilhar, 'function corrigirDatasDosJogosSalvos() {', '\nwindow.corrigirDatasDosJogosSalvos');
   const carteira = [

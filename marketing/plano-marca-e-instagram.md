@@ -59,14 +59,14 @@ Sem promessa de ganho. +18
 1. **Primeiras 15–30 avaliações 5★ na Google Play (Prioridade #1):** Sem avaliações e com `0+ downloads`, o algoritmo da Play Store não ranqueia. Mobilizar testadores VIP, amigos e usuários da web para baixar pela loja e deixar avaliação real após conferir um resultado ou montar um bolão.
 2. **Motor Viral de Indicação (WhatsApp / Bolão):** Resumo de jogo e de bolão enviado pelo WhatsApp com o link direto da Google Play no rodapé.
 3. **Conteúdo compartilhável (Reels, Shorts e Carrosséis):** Mitos e contas de custo (os posts já prontos em `marketing/instagram/`) adaptados para vídeos curtos de 30s com CTA para buscar **LotoLab** na Google Play; priorizar Instagram e YouTube Shorts antes de ampliar canais.
-4. **Campanha do lançamento (Web):** 3 meses pelo preço de 1 na versão Web (`loterias.pd.dev.br`), depois de testada com uma assinatura real.
+4. **Lançamento gratuito:** comunicar o acesso livre aos recursos; não anunciar preços, períodos promocionais ou assinaturas.
 5. **Mega da Virada:** Organizar bolão e controlar gasto, sem usar o valor do prêmio como chamada.
-6. **Anúncios e Google Play Billing:** Só depois de revisão jurídica, público 18+ e validação orgânica dos primeiros 500–1.000 downloads.
+6. **Publicidade:** avaliar anúncios apenas depois de validar a experiência na PWA/TWA, cumprir as declarações da Play e testar a implementação. Cobrança e Google Play Billing não fazem parte do modelo atual.
 
 ## Funil
-Post → perfil → link → cadastro → gerar e salvar um jogo → ver o resultado → plano.
+Post → perfil → link → instalar/abrir → gerar e salvar gratuitamente → conferir resultado → voltar.
 
-A oferta aparece ao atingir o limite de 10 jogos e em "Ver planos". Nunca depois de um resultado sem prêmio.
+Não há limites pagos, ofertas nem tela de planos. O cadastro é opcional para sincronização.
 
 ## O que medir por semana
 | Etapa | Medida |
@@ -76,16 +76,14 @@ A oferta aparece ao atingir o limite de 10 jogos e em "Ver planos". Nunca depois
 | Cadastro | Cliques no link → cadastros |
 | Retenção | Retorno em dia sem sorteio, retenção em 7 dias, abertura da conferência e uso da carteira |
 | Push | Opt-in por categoria, entregas, abertura, desativação e aparelhos que atingem o limite semanal |
-| Venda | Quem vê os planos → quem paga; cancelamento em 30 dias |
+| Acesso gratuito | Instalações, visitantes ativos, uso da carteira e retorno em 7 dias |
 
 As metas serão definidas depois das 2 primeiras semanas, porque ainda não há dados. Para decidir sobre preço, esperar cerca de 200 visualizações dos planos.
 
-## Planos do lançamento
-- **Grátis:** gerar, conferir e salvar até 10 jogos. Conferência e limite de gastos nunca são pagos.
-- **Passe:** 15 dias por R$ 5,90, sem renovação.
-- **Mensal:** R$ 12,90.
-- **Anual:** R$ 97.
-- **Promoção:** 3 meses pelo preço de 1 para os 100 primeiros mensais.
+## Modelo atual
+- Todos os recursos disponíveis gratuitamente, sem planos, limite de teste, cupons ou compras no app.
+- Conta opcional para sincronização entre dispositivos.
+- A versão atual não exibe anúncios; não declarar publicidade na Play Console antes de publicar uma versão com anúncios.
 
 ## Calendário
 As artes e legendas estão em `marketing/instagram/`. A ordem está em `instagram-posts.json`.

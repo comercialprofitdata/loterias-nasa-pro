@@ -1,5 +1,11 @@
 # 💳 Arquitetura de Cobrança Recorrente (Cartão de Crédito e Pix Automático)
 
+> **Documento arquivado:** esta arquitetura descreve o modelo anterior de
+> assinaturas e não deve ser usada para novas vendas. Desde 07/12/2026, o
+> produto oferece todos os recursos gratuitamente e planeja monetização por
+> anúncios. Os registros de contratos anteriores e o cancelamento de renovações
+> continuam sendo atendidos. Consulte `PLANO_MESTRE_PRODUTO_E_MARKETING.md`.
+
 Este documento especifica a esteira de pagamentos em modelo SaaS com **cobrança recorrente automática no cartão de crédito** para o **Meu Volante PRO**.
 
 ---

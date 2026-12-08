@@ -1,7 +1,7 @@
 # Plano Mestre LotoLab — Engenharia NASA / MIT / Harvard
 
-**Última atualização:** 22/11/2026  
-**Objetivo:** Levar o **LotoLab: Gerador e Loterias** ao topo da Google Play Store Brasil com retenção recorrente (Push real + Quiz) e monetização sustentável (Google Play Billing + AdMob + Web PIX/Cartão).  
+**Última atualização:** 07/12/2026  
+**Objetivo:** Levar o **LotoLab: Gerador e Loterias** ao topo da Google Play Store Brasil com acesso gratuito, retenção responsável e monetização por anúncios após validar a integração correta para PWA/TWA.  
 **Regra de Ouro (Flight Readiness):** nenhuma fase fecha sem passar em teste automatizado (`npm run ci`) + auditoria visual real em Chrome CDP (mobile 390px + desktop 1280px, Dark & Light, `0` erros JS).
 
 ---
@@ -13,11 +13,13 @@
 - [x] **Home ultra-enxuta focada em JOGAR:** removido excesso de avisos acima do Hero (`GERAR JOGO` no topo imediato); banners de instalação ocultos no app Android; manchete dinâmica da CAIXA (expansível) + Quiz compacto de 1 pergunta movidos para **abaixo dos sorteios**.
 - [x] **Bolão Completo:** regras oficiais CAIXA para as 5 loterias, divisão por cotas e conferência automática de prêmios.
 
-## FASE 2 — Infraestrutura de Receita & Backend (Contas Externas)
-- [x] Código de preços (**R\$ 6,90/mês · R\$ 19,90/ano**) e **Google Play Billing** (`js/play-billing.js` + `supabase/functions/validar-play-billing/index.ts`) prontos e testados.
-- [ ] **Supabase:** salvar token em `android/.supabase-token` → publicar `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `criar-cobranca`, `validar-play-billing` e `enviar-push` + rodar `supabase/schema-push-notifications.sql`.
-- [ ] **Google Play Console:** criar assinaturas `lotolab_pro_mensal` e `lotolab_pro_anual` + licença de testador.
-- [ ] **Google AdMob:** criar App ID + bloco discreto (e vídeo recompensado opcional) apenas para plano grátis.
+## FASE 2 — App gratuito e monetização por anúncios
+- [x] Liberar geração, indicadores, salvamento, fechamentos e bolões sem plano pago ou período de teste.
+- [x] Remover a jornada de compra, os paywalls, os códigos promocionais e os limites de plano da interface.
+- [x] Manter os dados antigos de assinaturas e o caminho de cancelamento para atender contratos anteriores; não criar novas assinaturas.
+- [ ] **Decisão técnica:** escolher formato de anúncios compatível com a PWA servida dentro da TWA. O SDK nativo do AdMob não deve ser adicionado sem validar a integração e a experiência Android.
+- [ ] **AdMob/Google:** criar conta, cadastrar app e unidades oficiais; registrar IDs e revisar consentimento, privacidade, Data safety, Advertising ID e declaração de anúncios no Play Console.
+- [ ] Testar com unidades de demonstração; só ativar produção após teste em aparelho, atualização da política e nova build assinada se o SDK nativo for necessário.
 
 ## FASE 3 — Motor de Retenção: Push REAL em Segundo Plano + Android v10
 - [x] **Fluxo e política de Push implementados:** opt-in por categoria e modalidade (Mega-Sena e Lotofácil), resultados oficiais agrupados em um resumo diário e até seis dias por aparelho por semana, com até um conteúdo semanal adicional. O acumulado acompanha o resultado do dia, sem alertas duplicados.
@@ -28,3 +30,8 @@
 - [x] Perfil `@lotolab.app`, página ponte `https://loterias.pd.dev.br/baixar.html` e 13 artes + 5 Stories + 5 capas prontas em `marketing/instagram/`.
 - [ ] Colocar `baixar.html` na bio do `@lotolab.app`, publicar 3x/semana e conquistar **20–30 avaliações 5★ reais** na Google Play.
 - [ ] Ligar **Google Ads (App Campaigns)** somente após Gates 2 e 3 validados, controlando **CAC vs LTV**.
+
+## FASE 5 — Assistente conversacional no WhatsApp (ideia aprovada para descoberta)
+- [ ] Desenhar um fluxo que registre jogos e responda dúvidas sobre o próprio app e resultados oficiais, sem prometer previsões ou ganhos.
+- [ ] Validar WhatsApp Business Platform/Cloud API, número comercial, webhook seguro, consentimento e custos por conversa/provedor.
+- [ ] Definir privacidade, retenção e controles contra mensagens indevidas antes de qualquer piloto.

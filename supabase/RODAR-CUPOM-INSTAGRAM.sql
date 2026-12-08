@@ -1,4 +1,6 @@
 -- Cria o cupom da campanha sem reiniciar ou reativar um cupom já existente.
+-- OBSOLETO: campanha cancelada em 07/12/2026. NÃO EXECUTAR.
+-- O LotoLab agora oferece os recursos gratuitamente e não usa este cupom.
 do $$
 declare
   atual public.codigos_vip%rowtype;

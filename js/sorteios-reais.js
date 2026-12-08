@@ -16,6 +16,8 @@ const SORTEIOS_CONFIG = {
   autoRefreshMs: 30 * 60 * 1000
 };
 
+const SORTEIOS_CACHE_MAX_AGE_MS = 30 * 60 * 1000;
+
 const SORTEIOS_CALENDARIO = {
   // 0=domingo, 1=segunda, 2=terça, 3=quarta, 4=quinta, 5=sexta, 6=sábado
   // Mega-Sena: 3 sorteios regulares (Terça=2, Quinta=4, Sábado=6), além de semanas especiais com Sexta
@@ -252,6 +254,17 @@ function mesclarDadosServidor(linhas, agora = new Date()) {
   return base;
 }
 
+function sorteiosCacheAtual(linhas, agora = new Date()) {
+  const agoraMs = agora.getTime();
+  return ['megasena', 'lotofacil'].every((modalidade) => {
+    const linha = linhas.find((item) => item.modalidade === modalidade);
+    const atualizadoEm = Date.parse(linha?.data_atualizacao || '');
+    return Number.isFinite(atualizadoEm)
+      && atualizadoEm <= agoraMs
+      && agoraMs - atualizadoEm < SORTEIOS_CACHE_MAX_AGE_MS;
+  });
+}
+
 function salvarUltimoSorteio(dados) {
   try {
     localStorage.setItem(
@@ -343,19 +356,23 @@ async function sincronizarSorteiosReais({ silencioso = false } = {}) {
   }
 
   // 2) Cache no Supabase
+  let linhasCacheServidor = null;
   try {
     const cliente = obterClienteSupabase();
     if (cliente) {
       const { data, error } = await cliente.from('sorteios_cache').select('*');
       if (!error && data?.length) {
-        const dados = mesclarDadosServidor(data, agora);
-        atualizarSorteiosUI(dados, 'servidor');
-        salvarUltimoSorteio(dados);
-        if (!silencioso) {
-          tocarSomNasa('sucesso');
-          toast('✅ Sorteios atualizados', '🎯');
+        linhasCacheServidor = data;
+        if (sorteiosCacheAtual(data, agora)) {
+          const dados = mesclarDadosServidor(data, agora);
+          atualizarSorteiosUI(dados, 'servidor');
+          salvarUltimoSorteio(dados);
+          if (!silencioso) {
+            tocarSomNasa('sucesso');
+            toast('✅ Sorteios atualizados', '🎯');
+          }
+          return;
         }
-        return;
       }
       if (error) console.warn('sorteios_cache indisponível:', error.message);
     }
@@ -374,7 +391,9 @@ async function sincronizarSorteiosReais({ silencioso = false } = {}) {
           const dados = mesclarDadosServidor(linhas, agora);
           atualizarSorteiosUI(dados, 'servidor');
           salvarUltimoSorteio(dados);
-          if (!silencioso) {
+          if (!silencioso && resposta.headers.get('X-Sorteios-Cache') === 'stale') {
+            toast('ℹ️ Usando o último cache do servidor', '📌');
+          } else if (!silencioso) {
             tocarSomNasa('sucesso');
             toast('✅ Sorteios atualizados', '🎯');
           }
@@ -384,6 +403,14 @@ async function sincronizarSorteiosReais({ silencioso = false } = {}) {
     }
   } catch (err) {
     console.warn('Edge Function indisponível:', err.message);
+  }
+
+  if (linhasCacheServidor?.length) {
+    const dados = mesclarDadosServidor(linhasCacheServidor, agora);
+    atualizarSorteiosUI(dados, 'servidor');
+    salvarUltimoSorteio(dados);
+    if (!silencioso) toast('ℹ️ Usando o último cache do servidor', '📌');
+    return;
   }
 
   // 3) Último cache local: reaproveita prêmio/concurso, recalcula os dias

@@ -145,9 +145,6 @@ function htmlPainel(d) {
       <tbody>${d.uso.map((u) => `<tr><td>${textoSeguro(u.pessoa)}</td><td>${u.jogos_gerados}</td><td>${u.jogos_salvos}</td><td>${dataCurta(u.ultimo_uso)}</td></tr>`).join('') || '<tr><td colspan="4">Sem registros ainda.</td></tr>'}</tbody>
     </table></div>
 
-    <h3>Códigos VIP</h3>
-    <div id="dono-vips"></div>
-
     <h3>Contatos</h3>
     <button type="button" class="gastos-editar" id="dono-exportar">Baixar contatos (CSV)</button>
     <div class="dono-rolagem"><table class="gastos-tabela">
@@ -183,7 +180,6 @@ async function abrirPainelDono() {
     return;
   }
   corpo.innerHTML = htmlPainel(data);
-  renderizarVips(corpo.querySelector('#dono-vips'));
   corpo.querySelector('#dono-exportar').addEventListener('click', () => baixarContatos(data.contatos));
 }
 window.abrirPainelDono = abrirPainelDono;

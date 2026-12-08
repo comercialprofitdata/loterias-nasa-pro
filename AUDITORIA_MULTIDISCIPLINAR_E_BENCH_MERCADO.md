@@ -1,5 +1,7 @@
 # Auditoria Multidisciplinar & Benchmark de Mercado (62 Concorrentes) — LotoLab
 
+> Documento histórico de 22/11/2026. As recomendações de assinaturas, SKUs, Play Billing e plano PRO abaixo foram supersedidas pelo modelo gratuito; não executar esses passos. Consulte `marketing/ficha-google-play.md` e `PLAY_STORE_COMPLIANCE.md` para o estado atual.
+
 > Cópia de referência versionada no projeto. Versão completa interativa disponível também nos Artifacts da conversa.
 
 **Data:** 22/11/2026  

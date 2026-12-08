@@ -91,12 +91,8 @@ function criarTopbarUnificada() {
       </button>
     </div>
 
-    <!-- Ações Rápidas: VIP/Créditos + Tema + Menu Drawer -->
+    <!-- Ações rápidas: Tema + Menu -->
     <div class="nasa-header-actions">
-      <button type="button" id="nasa-top-vip-btn" class="nasa-vip-chip" onclick="abrirModalPaywall('header')" title="Status do Plano e Créditos">
-        <span id="nasa-top-vip-icon">⚡</span>
-        <span id="nasa-top-vip-label">PRO</span>
-      </button>
       <button type="button" id="nasa-top-theme-btn" class="nasa-drawer-trigger" onclick="alternarTema(); atualizarDadosDrawer();" title="Alternar Modo Claro / Escuro" aria-label="Alternar Modo Claro / Escuro">
         <span id="nasa-top-theme-icon" style="font-size: 1rem; line-height: 1;">☀️</span>
       </button>
@@ -244,11 +240,11 @@ function criarSidebarDesktop() {
       </button>
 
       <!-- Cartão de Identidade / VIP -->
-      <div class="sidebar-profile-card" onclick="abrirDrawerPerfil();" role="button" tabindex="0" title="Gerenciar Conta / Acesso Master">
+      <div class="sidebar-profile-card" onclick="abrirDrawerPerfil();" role="button" tabindex="0" title="Gerenciar conta">
         <div class="sidebar-profile-avatar" id="sidebar-user-avatar">👤</div>
         <div class="sidebar-profile-info">
           <span class="sidebar-profile-name" id="sidebar-user-name">Visitante</span>
-          <span class="sidebar-profile-badge" id="sidebar-user-badge">Plano Gratuito</span>
+          <span class="sidebar-profile-badge" id="sidebar-user-badge">Recursos gratuitos</span>
         </div>
         <button type="button" class="sidebar-profile-opt" title="Opções de Conta">⋯</button>
       </div>
@@ -486,33 +482,8 @@ function sincronizarVisualModalidadeGlobal() {
 }
 
 function sincronizarHeaderStatusUsuario() {
-  const vipBtn = document.getElementById('nasa-top-vip-btn');
-  const vipIcon = document.getElementById('nasa-top-vip-icon');
-  const vipLabel = document.getElementById('nasa-top-vip-label');
+  document.getElementById('nasa-top-vip-btn')?.remove();
   const topAvatar = document.getElementById('nasa-top-avatar');
-
-  const ehPro = (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro') ||
-    (typeof usuarioSessao !== 'undefined' && usuarioSessao?.tipo === 'master_founder');
-
-  const creditos = typeof window.creditosGratisRestantes === 'function'
-    ? window.creditosGratisRestantes()
-    : (typeof usuarioSessao !== 'undefined' ? Number(usuarioSessao?.creditosGratis || 0) : 0);
-
-  if (vipBtn && vipIcon && vipLabel) {
-    if (ehPro) {
-      vipBtn.classList.add('is-pro');
-      vipIcon.innerText = '👑';
-      vipLabel.innerText = 'VIP ATIVO';
-    } else if (creditos > 0) {
-      vipBtn.classList.remove('is-pro');
-      vipIcon.innerText = '🎁';
-      vipLabel.innerText = `${creditos} Grátis`;
-    } else {
-      vipBtn.classList.remove('is-pro');
-      vipIcon.innerText = '⚡';
-      vipLabel.innerText = 'SEJA PRO';
-    }
-  }
 
   if (topAvatar && typeof usuarioSessao !== 'undefined' && usuarioSessao) {
     if (usuarioSessao.tipo === 'master_founder') {
@@ -550,20 +521,15 @@ function sincronizarHeaderStatusUsuario() {
       sideName.innerText = usuarioSessao.nome || 'Vitório Bérgamo';
       sideBadge.innerText = 'Master Founder';
       sideBadge.className = 'sidebar-profile-badge master-badge';
-    } else if (ehPro) {
-      sideAvatar.innerText = '👑';
-      sideName.innerText = usuarioSessao.nome || 'Assinante VIP';
-      sideBadge.innerText = window.obterVipAtivo?.() ? 'VIP por cupom' : 'Plano Pro';
-      sideBadge.className = 'sidebar-profile-badge vip-badge';
     } else if (usuarioSessao.tipo !== 'visitante') {
       sideAvatar.innerText = (usuarioSessao.nome?.[0] || 'U').toUpperCase();
       sideName.innerText = usuarioSessao.nome.split(' ')[0] || 'Usuário';
-      sideBadge.innerText = 'Membro Gratuito';
+      sideBadge.innerText = 'Recursos gratuitos';
       sideBadge.className = 'sidebar-profile-badge';
     } else {
       sideAvatar.innerText = '👤';
       sideName.innerText = usuarioSessao.nome?.split(' ')[0] || 'Visitante';
-      sideBadge.innerText = usuarioSessao.nome && usuarioSessao.nome !== 'Visitante' ? 'Plano grátis' : 'Toque para entrar';
+      sideBadge.innerText = usuarioSessao.nome && usuarioSessao.nome !== 'Visitante' ? 'Recursos gratuitos' : 'Toque para entrar';
       sideBadge.className = 'sidebar-profile-badge';
     }
   }
@@ -1598,9 +1564,7 @@ function interceptarFuncoesLegadas() {
       sincronizarHeaderStatusUsuario();
       const promoHome = document.getElementById('home-promo-pro-card');
       if (promoHome) {
-        const ehPro = (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro') ||
-          (typeof usuarioSessao !== 'undefined' && usuarioSessao?.tipo === 'master_founder');
-        promoHome.style.display = ehPro ? 'none' : 'flex';
+        promoHome.remove();
       }
     };
   }

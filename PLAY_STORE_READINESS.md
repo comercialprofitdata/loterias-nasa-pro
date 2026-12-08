@@ -1,4 +1,6 @@
-# 📱 Google Play Store - Meu Volante PRO
+# Google Play Store — LotoLab
+
+> Este checklist contém templates antigos abaixo. Para a ficha atual e as declarações de monetização, use [marketing/ficha-google-play.md](./marketing/ficha-google-play.md) e [PLAY_STORE_COMPLIANCE.md](./PLAY_STORE_COMPLIANCE.md). Não copie textos legados com a marca Meu Volante PRO ou instruções de cobrança.
 
 ## ✅ Readiness Checklist
 
@@ -23,14 +25,12 @@
 - [x] Data export feature (LGPD Art. 18)
 - [x] Account deletion (LGPD Art. 18)
 
-### Phase 3: Monetization (COMPLETED ✅)
+### Phase 3: Monetization (CURRENTLY FREE)
 
-- [x] Free tier functional
-- [x] PRO tier functional with paywall
-- [x] Trial period (3 days) implemented
-- [x] One-time purchase (R$ 5,90 avulso) ready
-- [x] Recurring subscriptions (mensal/anual) ready
-- [x] Payment confirmed with celebratory UX
+- [x] All user-facing features available without paid plans or trial limits
+- [x] Purchase and paywall entry points removed from the app
+- [ ] Choose and integrate an ad solution compatible with the hosted PWA/TWA
+- [ ] Update privacy disclosures, Data safety and the Play Console ads declaration after ads ship
 
 ### Phase 4: Security (COMPLETED ✅)
 
@@ -43,20 +43,22 @@
 ### Phase 5: Android-Specific (IN PROGRESS 🔄)
 
 - [x] assetlinks.json created (.well-known/assetlinks.json)
-- [ ] Trusted Web Activity (TWA) configuration
-- [ ] Digital Asset Links verification
-- [ ] App signing key generation
-- [ ] APK/Bundle build and test
+- [x] Trusted Web Activity (TWA) project exists
+- [x] App signing key exists locally
+- [ ] Verify Digital Asset Links on the production domain
+- [ ] Build and test the updated v11 (`2.5.0`) AAB without Play Billing
 - [ ] Device testing on Android 9+
 
-### Phase 6: Play Store Submission (NOT YET ⏳)
+**Publicação:** não reutilizar o AAB v10 como v11; ele foi gerado com Play Billing. O diretório `android/` está ignorado pelo Git e contém arquivos sensíveis. As alterações locais de versão e remoção do Billing ainda precisam ser preservadas de forma segura antes de gerar o AAB; não adicionar keystore, credenciais ou arquivos de serviço ao repositório.
 
-- [ ] Create Google Play Developer Account
-- [ ] Prepare store listing (title, description, screenshots)
-- [ ] Upload APK/AAB (Android App Bundle)
-- [ ] Set content rating (IARC - gambling category)
-- [ ] Configure pricing and distribution
-- [ ] Submit for review (7-10 days)
+### Phase 6: Update the existing Play Store app
+
+- [x] Keep the existing app listing and package `br.dev.pd.meuvolante`; do not create a second listing
+- [ ] Confirm access to the existing Play Console app and its signing configuration
+- [ ] Review the existing store listing and disclosures only if the product changes
+- [ ] Build and test the updated AAB with the existing package and signing setup
+- [ ] Confirm free pricing and intended distribution
+- [ ] Upload the update to the existing listing and submit it for review
 
 ---
 
@@ -67,7 +69,7 @@ TWA allows your PWA to run as a native Android app without needing Google Play a
 ### How it works:
 1. User downloads app from Play Store
 2. App opens your website (`https://loterias.pd.dev.br/`)
-3. Website runs in full-screen WebView (no browser UI)
+3. Website runs in a full-screen browser-backed activity (no browser UI)
 4. All features work as PWA (offline, install, push notifications)
 
 ### Files needed:
@@ -140,10 +142,9 @@ Desenvolvido com rigor matemático e ética clara.
 - **Note**: Educational/Analytical (no real money transactions)
 
 ### Pricing
-- Free with in-app purchases
-- PRO: R$ 29,90/month
-- PRO Annual: R$ 197/year
-- Avulso: R$ 5,90 (one-time)
+- Free to use; the current version contains no ads
+- Do not create or advertise new in-app purchases
+- Revisit the Play Console ads declaration only when an ad-supported build is ready
 
 ---
 
@@ -159,7 +160,7 @@ https://loterias.pd.dev.br/.well-known/assetlinks.json
 ```bash
 adb shell am start -a android.intent.action.VIEW \
   -d "https://loterias.pd.dev.br/" \
-  pro.loteriasnasa.app
+  br.dev.pd.meuvolante
 ```
 
 ---
@@ -175,8 +176,8 @@ adb shell am start -a android.intent.action.VIEW \
 ### Using Bubblewrap (CLI):
 ```bash
 npm install -g @bubblewrap/cli
-bubblewrap init --domain vitoriobergamobrazil.github.io \
-  --package pro.loteriasnasa.app
+bubblewrap init --domain loterias.pd.dev.br \
+  --package br.dev.pd.meuvolante
 bubblewrap build
 ```
 
@@ -261,9 +262,8 @@ bubblewrap build
    - Transparent pricing
 
 3. **Monetization**:
-   - Use Google Play Billing for subscriptions (if you want 30% fee)
-   - OR use PIX directly (0% fee, but requires manual integration)
-   - Currently set up for PIX direct payments (lower overhead)
+   - The current product is free; do not create subscriptions, SKUs, or in-app purchases.
+   - Ads are not integrated yet. Update the Play Console declaration only after an ad-supported build is tested and published.
 
 4. **Testing**:
    - Test on real Android devices (not just emulator)

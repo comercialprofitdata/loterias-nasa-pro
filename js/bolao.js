@@ -60,8 +60,7 @@
       }
     }
   };
-  const LIMITE_GRATIS = { boloes: 1, jogos: 3 };
-  const LIMITE_PRO_JOGOS = 50;
+  const MAX_JOGOS_POR_BOLO = 50;
 
   let boloes = [];
   let ativoId = null;
@@ -171,17 +170,7 @@
     sincronizarBoloesNuvem();
   }
 
-  function ehPro() {
-    const sessao = typeof usuarioSessao !== 'undefined' ? usuarioSessao : null;
-    return (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro')
-      || ['master_founder', 'vip_convidado'].includes(sessao?.tipo) || sessao?.plano === 'pro';
-  }
-
   function novoBolao() {
-    if (!ehPro() && boloes.length >= LIMITE_GRATIS.boloes) {
-      window.abrirModalPaywall?.('multi_jogos');
-      return null;
-    }
     const modalidade = typeof modalidadeAtual !== 'undefined' ? modalidadeAtual : 'megasena';
     const bolao = {
       id: Date.now(), nome: '', modalidade, destino: 'proximo', modo: 'caixa',
@@ -209,14 +198,11 @@
   }
 
   function limiteDeJogos() {
-    return ehPro() ? LIMITE_PRO_JOGOS : LIMITE_GRATIS.jogos;
+    return MAX_JOGOS_POR_BOLO;
   }
 
   function gerarJogos(bolao, quantidade, manter = false) {
-    if (!ehPro() && quantidade > LIMITE_GRATIS.jogos) {
-      window.abrirModalPaywall?.('multi_jogos');
-      return;
-    }
+    quantidade = Math.max(1, Math.min(MAX_JOGOS_POR_BOLO, Math.round(Number(quantidade) || 1)));
     const jogos = manter ? bolao.jogos.slice(0, quantidade) : [];
     const rascunho = { ...bolao, jogos };
     while (jogos.length < quantidade) {
@@ -264,10 +250,6 @@
     const antigos = carteiraJogos.filter((b) => b.bolaoId === bolao.id).map((b) => b.id);
     window.marcarBilhetesApagados?.(antigos);
     apagarDaNuvem(antigos);
-    if (!ehPro() && outros.length + bolao.jogos.length > 10) {
-      window.abrirModalPaywall?.('carteira_limite');
-      return;
-    }
     const destino = infoDestino(bolao);
     const { cotas } = calcularRateio(bolao);
     const parteMinha = Math.min(1, (Number(bolao.minhasCotas) || 0) / cotas);
@@ -505,7 +487,6 @@
           <label>Jogos
             <select data-campo-geral="qtd-jogos">
               ${htmlOpcoes(Array.from({ length: maxJogos }, (_, i) => i + 1), qtdJogos, (v) => String(v))}
-              ${ehPro() ? '' : '<option value="pro_mais">4 a 50 jogos · PRO</option>'}
             </select>
           </label>
           <label>Cotas
@@ -666,11 +647,6 @@
     if (alvo.dataset.campoGeral === 'ativo') {
       ativoId = Number(alvo.value);
     } else if (alvo.dataset.campoGeral === 'qtd-jogos') {
-      if (alvo.value === 'pro_mais') {
-        window.abrirModalPaywall?.('multi_jogos');
-        renderizar();
-        return;
-      }
       gerarJogos(bolao, Number(alvo.value), true);
       return;
     } else if (alvo.dataset.campo) {
@@ -797,7 +773,7 @@
   // Para os testes automatizados.
   window.bolaoRegras = {
     REGRAS_CAIXA,
-    LIMITE_PRO_JOGOS,
+    MAX_JOGOS_POR_BOLO,
     calcularRateio,
     resumoConferencia: resumoConferenciaBolao,
     avisosDaCaixa,

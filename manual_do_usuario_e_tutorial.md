@@ -1,7 +1,7 @@
 # 📖 Manual Oficial do Usuário & Guia de Operações
 
-**Meu Volante PRO**  
-*Documento de Onboarding, Manual de Instruções e Diretrizes do Teste Gratuito*
+**LotoLab**  
+*Manual de uso do aplicativo gratuito*
 
 ---
 
@@ -21,7 +21,7 @@ No topo da tela, selecione **Mega-Sena** (foco em 6 dezenas de 1 a 60) ou **Loto
 ### Passo 2: Geração Inteligente com Matriz 4x4
 1. Clique em **`⚡ GERAR APOSTA`**.
 2. O motor aplica a **Matriz 4x4**, garantindo que as dezenas sejam distribuídas de forma equilibrada nos quadrantes espaciais do volante, excluindo quadrantes intencionalmente para elevar a variância estatística.
-3. Se você for assinante **NASA VIP PRO**, poderá selecionar gerar **2, 3 ou 5 jogos simultâneos** em lote.
+3. Selecione quantos jogos deseja gerar; a geração em lote está disponível gratuitamente.
 
 ### Passo 3: Regras Personalizadas — Dezenas Fixas 📌 e Dezenas Proibidas 🚫 (Opcional)
 Acima do volante interativo, você conta com seletores de modo de toque:
@@ -65,27 +65,22 @@ Abra o **`⏳ Simulador de Desempenho Histórico`** para ver instantaneamente qu
 
 ---
 
-## 4. Estrutura do Teste Gratuito (Free Trial vs. VIP PRO)
+## 4. Acesso e conta
 
-| Funcionalidade | Plano Gratuito (Free Trial) | Plano VIP PRO |
-| :--- | :---: | :---: |
-| **Geração de Jogos** | 1 aposta por vez | Múltiplas apostas (2, 3, 5 ou mais) |
-| **Bateria de Testes** | 2 testes básicos visíveis | Todos os 6 Testes Orbitais com IA |
-| **Matriz 4x4** | Análise básica | Customização total de quadrantes |
-| **Simulador Histórico** | Resumo simples | Análise completa dos 50 concursos |
-| **Carteira de Bilhetes** | Até 2 bilhetes locais | Ilimitada com auditoria contínua |
-| **Exportação p/ WhatsApp** | Aposta individual | Relatório completo de bolão e lote |
-| **Modo Claro / Escuro** | Incluso | Incluso |
+Todos os recursos do aplicativo são gratuitos, sem limite de plano ou período
+de teste. É possível gerar, analisar, salvar e organizar jogos sem criar conta.
+Sem login, os dados da carteira ficam no aparelho; a conta é opcional e permite
+sincronização entre aparelhos. A versão atual ainda não exibe anúncios.
 
 ---
 
 ## 5. Dúvidas Frequentes (FAQ)
 
 **P: O software garante que vou ganhar na loteria?**  
-*R: Não. Loterias são jogos de probabilidade matemática e sorteio aleatório. O Meu Volante PRO elimina as combinações que possuem probabilidade estatística quase nula, aumentando sua eficiência para que você nunca mais jogue dinheiro fora em apostas viciadas.*
+*R: Não. Cada combinação válida tem a mesma probabilidade em um sorteio. As análises descrevem características do jogo, mas não preveem resultados nem aumentam a chance de ganhar.*
 
 **P: O software registra as apostas na Caixa por mim?**  
 *R: Não. O aplicativo gera e audita suas apostas. Para registrá-las oficialmente, utilize o botão "Copiar para Loterias Caixa" e cole no site ou app oficial da Caixa, ou leve seus volantes a uma casa lotérica credenciada.*
 
-**P: Como funciona a assinatura VIP?**  
-*R: O plano pode ser assinado mensalmente (R$ 29,90) ou anualmente com super desconto (R$ 147,00 à vista no PIX). O cancelamento pode ser feito a qualquer momento sem burocracia.*
+**P: Preciso criar uma conta?**  
+*R: Não para usar os recursos ou salvar jogos neste aparelho. A conta é opcional e serve para sincronizar a carteira entre aparelhos.*

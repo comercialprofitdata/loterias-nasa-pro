@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 
-const PROJETO = 'kwiagspkzrnculrvtrmp';
+const PROJETO = 'nphtzdepmvsqcryomnfu';
 const API = `https://api.supabase.com/v1/projects/${PROJETO}`;
 const ARQUIVO_WEBHOOK = '.env.asaas';
 

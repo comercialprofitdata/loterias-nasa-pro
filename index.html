@@ -10,27 +10,22 @@
   </script>
   <script src="./js/error-trap.js?v=20261122.10"></script>
   <link rel="manifest" href="./manifest.json" />
-  <script src="./supabase/config.js?v=20261122.10"></script>
+  <script src="./supabase/config.js?v=20261208.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <!-- Redesign LotoLab (Resizable Desktop Sidebar + Clear Typography) -->
   <link rel="stylesheet" href="./css/redesign.css?v=20261122.10" />
-  <script src="./js/redesign.js?v=20261122.10" defer></script>
-  <!-- Upgrade Modal (Elegant Checkout) -->
-  <link rel="stylesheet" href="./css/upgrade-modal.css?v=20261122.10" />
-  <script src="./js/upgrade-modal.js?v=20261122.10" defer></script>
+  <script src="./js/redesign.js?v=20261207.3" defer></script>
   <!-- Gerar Simplificada (Mobile-first, accessibility) -->
   <link rel="stylesheet" href="./css/gerar-simplificado.css?v=20261122.10" />
   <!-- Micro-interactions (Sounds, Haptic, Animations) -->
   <script src="./js/micro-interactions.js?v=20261122.10" defer></script>
-  <!-- Science Gate (enforcement real do paywall + teaser dos 6 testes) -->
-  <!-- Créditos de análise grátis (3 por cadastro, sem prazo) -->
-  <script src="./js/creditos-gratis.js?v=20261122.10" defer></script>
-  <script src="./js/science-gate.js?v=20261122.10" defer></script>
+  <!-- Recursos completos gratuitos -->
+  <script src="./js/science-gate.js?v=20261207.3" defer></script>
   <!-- Caminho A: "Já tenho meus números" -->
   <script src="./js/analisar-numeros.js?v=20261122.10" defer></script>
   <!-- OAuth Login (Google + Meta) -->
   <script src="./js/oauth-login.js?v=20261122.10" defer></script>
-  <!-- Testadores VIP & Feedbacks Periódicos -->
+  <!-- Programa de testadores e feedbacks periódicos -->
   <script src="./js/feedback-testadores.js?v=20261122.10" defer></script>
   <!-- Lead Capture (Email/WhatsApp on Home) -->
   <script src="./js/lead-capture.js?v=20261122.10" defer></script>
@@ -45,13 +40,8 @@
   <!-- Histórico oficial de concursos (base das análises estatísticas) -->
   <script src="./js/historico-oficial.js?v=20261122.10" defer></script>
   <script src="./js/historico-real.js?v=20261122.10" defer></script>
-  <!-- Assinatura: o servidor decide quem é PRO -->
-  <script src="./js/assinatura.js?v=20261122.10" defer></script>
-  <!-- Checkout real via Asaas (PIX e cartão) -->
-  <script src="./js/checkout-asaas.js?v=20261122.10" defer></script>
-  <script src="./js/play-billing.js?v=20261122.10" defer></script>
-  <!-- Contexto: remove a venda externa quando roda como app da Play Store -->
-  <script src="./js/contexto-loja.js?v=20261122.10" defer></script>
+  <!-- Mantém ferramentas de cancelamento de contratos anteriores -->
+  <script src="./js/assinatura.js?v=20261207.2" defer></script>
   <!-- Simulador Retrospectivo ("E se eu tivesse jogado?") -->
   <script src="./js/simulador-retrospectivo.js?v=20261122.10" defer></script>
   <!-- Espelho de Volantes para Impressão A4 e PDF -->
@@ -115,7 +105,7 @@
   <script>
       
     // =========================================================================
-    // COMPLIANCE JURÍDICO, LGPD, CALENDÁRIO OFICIAL CAIXA & PLANO AVULSO
+    // COMPLIANCE JURÍDICO, LGPD E CALENDÁRIO OFICIAL CAIXA
     // =========================================================================
 
     function abrirModalTermosLGPD(aba = 'termos') {
@@ -161,9 +151,9 @@
         box.innerHTML = `
           <div class="space-y-3">
             <h4 class="text-sm font-bold text-white">Política de Privacidade e Proteção de Dados (LGPD)</h4>
-            <p><b>1. O que coletamos:</b> nome, e-mail e celular (conta), os jogos que você salva, registros de uso e de erros do app (para corrigir falhas) e, só na compra pelo site, o CPF.</p>
-            <p><b>2. Com quem:</b> usamos fornecedores para operar o serviço (Supabase, que guarda os dados, e Asaas, que processa pagamentos). Não vendemos seus dados nem os passamos a anunciantes. Política completa em loterias.pd.dev.br/privacidade.html.</p>
-            <p><b>3. Pagamentos Seguros:</b> Dados bancários e de cartões de crédito são processados diretamente por instituições financeiras autorizadas pelo Banco Central (PCI-DSS compliant). O LotoLab não armazena dados de cartão.</p>
+            <p><b>1. O que coletamos:</b> nome, e-mail e celular da conta (opcional), jogos salvos e registros de uso e erros para corrigir falhas.</p>
+            <p><b>2. Com quem:</b> usamos o Supabase para autenticação e sincronização quando você cria uma conta. Não vendemos seus dados nem os compartilhamos com anunciantes. Política completa em loterias.pd.dev.br/privacidade.html.</p>
+            <p><b>3. Pagamentos:</b> a versão atual não vende produtos, não processa pagamentos e não coleta dados bancários ou de cartão.</p>
           </div>
         `;
       } else {
@@ -317,10 +307,6 @@
     </div>
   </div>
 
-  <!-- MODAL CHECKOUT & ASSINATURA VIP PRO -->
-    <!-- MODAL CHECKOUT & APRESENTAÇÃO DE PLANOS A, B e C (SAAS OFICIAL) -->
-
-
     <!-- MODAL DE AUTENTICAÇÃO, GOOGLE SIGN-IN & CADASTRO SAAS -->
   <div id="modal-auth-saas" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto">
     <div class="bg-slate-900 border border-cyan-800/80 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl relative overflow-hidden backdrop-blur-xl font-sans my-auto">
@@ -458,18 +444,13 @@
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- Perfil / Login -->
-        <button type="button" id="btn-user-profile" onclick="abrirModalAuthOuPerfil()" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-200 flex items-center gap-1 transition" title="Minha Conta / Acesso Master">
+        <button type="button" id="btn-user-profile" onclick="abrirModalAuthOuPerfil()" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-200 flex items-center gap-1 transition" title="Minha conta">
           <span id="avatar-user-topo" class="w-3.5 h-3.5 rounded-full bg-cyan-600 text-white flex items-center justify-center text-[8px] font-black">👤</span>
           <span id="nome-user-topo" class="max-w-[65px] truncate">Visitante</span>
         </button>
 
-        <!-- Status do Plano -->
-        <button type="button" id="btn-status-plano" onclick="abrirModalPaywall('header')" class="cursor-pointer text-[9px] px-2 py-0.5 rounded font-black border transition active:scale-95 flex items-center gap-1 bg-amber-950/80 border-amber-500 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.25)]" title="Ver Planos VIP">
-          <span id="icone-plano-topo">⚡</span> <span id="label-plano-topo">PLANO GRATUITO</span>
-        </button>
-
-        <!-- Testadores VIP Play Store -->
-        <button type="button" data-venda-externa onclick="abrirProgramaTestadoresVIP()" class="cursor-pointer text-[9px] px-2 py-0.5 rounded font-black border transition active:scale-95 flex items-center gap-1 bg-emerald-950/80 border-emerald-500 text-emerald-300" title="Programa de testadores da Google Play">
+        <!-- Testadores da Google Play -->
+        <button type="button" onclick="abrirProgramaTestadoresVIP()" class="cursor-pointer text-[9px] px-2 py-0.5 rounded font-black border transition active:scale-95 flex items-center gap-1 bg-emerald-950/80 border-emerald-500 text-emerald-300" title="Programa de testadores da Google Play">
           <span class="hidden sm:inline">TESTADORES</span>
         </button>
       </div>
@@ -542,7 +523,7 @@
         <div class="text-center space-y-2">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-800 text-[10px] font-mono font-black text-cyan-300 tracking-wider uppercase">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>ANÁLISE E ORGANIZAÇÃO DE JOGOS</span>
+            <span>RECURSOS GRATUITOS · ANÁLISE E ORGANIZAÇÃO DE JOGOS</span>
           </div>
           <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
             Monte seu próximo jogo com clareza
@@ -553,15 +534,12 @@
         </div>
 
         <!-- BOTÕES DE AÇÃO RÁPIDA -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-sans">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-sans">
           <button type="button" onclick="mudarAba('volante')" class="py-3 px-3 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-xs rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition flex items-center justify-center gap-1.5 uppercase tracking-wider">
             Gerar um jogo
           </button>
           <button type="button" onclick="abrirModalAuthOuPerfil()" class="py-3 px-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-2xl border border-slate-700 active:scale-95 transition flex items-center justify-center gap-1.5">
             Entrar ou criar conta
-          </button>
-          <button type="button" data-venda-externa onclick="abrirModalPaywall('inicio')" class="py-3 px-3 bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-500/60 font-black text-xs rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
-            Conhecer recursos
           </button>
         </div>
       </div>
@@ -715,28 +693,15 @@
           <div class="grid grid-cols-4 gap-1.5 text-center">
             <button type="button" id="btn-qtd-jogos-1" onclick="setQtdJogosParaGerar(1)" class="py-2 rounded-xl text-xs font-black transition bg-emerald-600 text-slate-950 shadow">1 Jogo</button>
             <button type="button" id="btn-qtd-jogos-2" onclick="setQtdJogosParaGerar(2)" class="py-2 rounded-xl text-xs font-bold transition bg-slate-950 text-slate-300 border border-slate-800 hover:text-white flex items-center justify-center gap-1">
-              <span>2 Jogos</span><span id="selo-pro-qtd-2" class="text-[9px] bg-amber-500 text-slate-950 px-1 rounded font-black">PRO</span>
+              <span>2 Jogos</span>
             </button>
             <button type="button" id="btn-qtd-jogos-3" onclick="setQtdJogosParaGerar(3)" class="py-2 rounded-xl text-xs font-bold transition bg-slate-950 text-slate-300 border border-slate-800 hover:text-white flex items-center justify-center gap-1">
-              <span>3 Jogos</span><span id="selo-pro-qtd-3" class="text-[9px] bg-amber-500 text-slate-950 px-1 rounded font-black">PRO</span>
+              <span>3 Jogos</span>
             </button>
             <button type="button" id="btn-qtd-jogos-5" onclick="setQtdJogosParaGerar(5)" class="py-2 rounded-xl text-xs font-bold transition bg-slate-950 text-slate-300 border border-slate-800 hover:text-white flex items-center justify-center gap-1">
-              <span>5 Jogos</span><span id="selo-pro-qtd-5" class="text-[9px] bg-amber-500 text-slate-950 px-1 rounded font-black">PRO</span>
+              <span>5 Jogos</span>
             </button>
           </div>
-        </div>
-
-        <!-- BANNER DE CONVERSÃO PLANO VIP PRO -->
-        <div id="banner-cta-pro-volante" onclick="abrirModalPaywall('banner_volante')" class="hidden p-2.5 rounded-2xl bg-gradient-to-r from-amber-950/70 via-slate-900 to-amber-950/70 border border-amber-500/70 cursor-pointer shadow-lg hover:border-amber-400 transition items-center justify-between gap-2 active:scale-98">
-          <div class="flex items-center gap-2">
-            <div>
-              <span class="text-[10px] uppercase font-black text-amber-400 tracking-wider block">RECURSOS EXTRAS</span>
-              <span class="text-[11px] text-slate-200 font-bold block">Gere mais jogos e salve mais bilhetes</span>
-            </div>
-          </div>
-          <span class="px-2.5 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[10px] rounded-xl shadow whitespace-nowrap">
-            VER OPÇÕES
-          </span>
         </div>
 
         <!-- BOTÃO DE AÇÃO PRINCIPAL: IGNIÇÃO ORBITAL & FOGUETE -->
@@ -1606,23 +1571,22 @@
 
   </main>
 
-  <script src="./js/app.js?v=20261204.1"></script>
+  <script src="./js/app.js?v=20261207.3"></script>
   <link rel="stylesheet" href="./css/fluxo-jogo.css?v=20261122.10" />
-  <script src="./js/cadastro.js?v=20261122.10" defer></script>
+  <script src="./js/cadastro.js?v=20261207.3" defer></script>
   <script src="./js/eventos.js?v=20261122.10" defer></script>
   <script src="./js/migrar-app.js?v=20261122.10" defer></script>
   <script src="./js/instalar.js?v=20261122.10" defer></script>
-  <script src="./js/painel-dono.js?v=20261122.10" defer></script>
-  <script src="./js/vip.js?v=20261122.10" defer></script>
-  <script src="./js/conta.js?v=20261203.1" defer></script>
+  <script src="./js/painel-dono.js?v=20261207.3" defer></script>
+  <script src="./js/conta.js?v=20261207.3" defer></script>
   <script src="./js/gastos.js?v=20261122.10" defer></script>
   <script src="./js/ritual.js?v=20261122.10" defer></script>
-  <script src="./js/fluxo-jogo.js?v=20261122.10" defer></script>
+  <script src="./js/fluxo-jogo.js?v=20261207.3" defer></script>
   <script src="./js/quiz-noticias.js?v=20261122.10" defer></script>
   <script src="./js/push-real.js?v=20261122.10" defer></script>
   <script src="./js/tela-gerar.js?v=20261122.10" defer></script>
-  <script src="./js/bolao.js?v=20261122.10" defer></script>
+  <script src="./js/bolao.js?v=20261207.3" defer></script>
   <script src="./js/boas-vindas.js?v=20261122.10" defer></script>
-  <script src="js/whatsapp-share.js?v=20261122.10"></script>
+  <script src="js/whatsapp-share.js?v=20261207.3"></script>
 </body>
 </html>

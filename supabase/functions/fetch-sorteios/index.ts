@@ -15,9 +15,11 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization"
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey, x-client-info"
 }
+
+const CACHE_MAX_AGE_MS = 5 * 60 * 1000
 
 const ENDPOINTS: Record<string, string> = {
   megasena: "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
@@ -85,8 +87,46 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS })
   }
+  if (req.method !== "GET") {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { ...CORS, "Allow": "GET, OPTIONS" }
+    })
+  }
 
   const modalidades = Object.keys(ENDPOINTS)
+  const { data: cache, error: cacheError } = await supabase
+    .from("sorteios_cache")
+    .select("modalidade, proximo_concurso, premio_estimado, data_atualizacao")
+
+  if (cacheError) {
+    console.error("Erro ao ler cache de sorteios:", cacheError.message)
+  }
+
+  const cachePorModalidade = new Map<string, SorteioRow>()
+  for (const linha of cache ?? []) {
+    cachePorModalidade.set(linha.modalidade, linha)
+  }
+  const agora = Date.now()
+  const cacheCompletoEAtual = modalidades.every((modalidade) => {
+    const atualizadoEm = Date.parse(cachePorModalidade.get(modalidade)?.data_atualizacao ?? "")
+    return Number.isFinite(atualizadoEm)
+      && atualizadoEm <= agora
+      && agora - atualizadoEm < CACHE_MAX_AGE_MS
+  })
+
+  if (cacheCompletoEAtual) {
+    return new Response(JSON.stringify(modalidades.map((modalidade) => cachePorModalidade.get(modalidade))), {
+      status: 200,
+      headers: {
+        ...CORS,
+        "Cache-Control": "no-store",
+        "Content-Type": "application/json",
+        "X-Sorteios-Cache": "fresh"
+      }
+    })
+  }
+
   const resultados = await Promise.all(modalidades.map(buscarModalidade))
   const validos = resultados.filter((r): r is SorteioRow => r !== null)
 
@@ -98,20 +138,25 @@ serve(async (req) => {
     if (error) {
       console.error(`Erro ao gravar ${linha.modalidade}:`, error.message)
     }
+    cachePorModalidade.set(linha.modalidade, linha)
   }
 
   const falhas = modalidades.filter(
     (m) => !validos.some((v) => v.modalidade === m)
   )
+  const resposta = modalidades
+    .map((modalidade) => cachePorModalidade.get(modalidade))
+    .filter((linha): linha is SorteioRow => linha !== undefined)
 
   return new Response(
-    JSON.stringify(validos),
+    JSON.stringify(resposta),
     {
-      // 200 mesmo com falha parcial: o app lida com lista vazia mostrando "—"
-      status: 200,
+      status: resposta.length ? 200 : 503,
       headers: {
         ...CORS,
+        "Cache-Control": "no-store",
         "Content-Type": "application/json",
+        "X-Sorteios-Cache": validos.length ? "updated" : "stale",
         "X-Sorteios-Falhas": falhas.join(",") || "nenhuma"
       }
     }

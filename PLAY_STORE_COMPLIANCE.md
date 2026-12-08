@@ -10,30 +10,38 @@ URLs públicas (já no ar pelo GitHub Pages):
 
 ---
 
-## ⛔ Bloqueador antes de submeter: forma de pagamento
+## Modelo atual: acesso gratuito
 
-A política **Google Play Payments** exige que assinaturas e conteúdo digital
-consumidos dentro do app usem **Google Play Billing**. O app vende hoje planos
-PRO por **PIX**, que é cobrança externa — isso é motivo de reprovação e, se
-passar despercebido na revisão, de remoção posterior.
+O produto não oferece novas compras nem planos PRO. Os recursos são gratuitos
+para todos; não criar SKUs de assinatura nem habilitar Google Play Billing para
+novas vendas. O código de gestão de assinaturas permanece apenas para atender
+contratos anteriores e permitir o cancelamento de renovações existentes.
 
-Três saídas possíveis:
+### Publicidade e AdMob
 
-1. **Integrar Google Play Billing** para as assinaturas. É o caminho padrão.
-   O Google fica com a comissão (15% no primeiro milhão de dólares por ano).
-2. **Publicar sem venda no app**: o APK oferece só o plano gratuito, e a
-   assinatura é feita no site. O app **não pode** ter botão, link ou texto
-   levando ao pagamento externo — a política proíbe até a menção.
-3. **Manter PIX apenas na versão web** (PWA pelo navegador), que não passa pela
-   Play Store, e publicar na loja uma versão sem venda.
+A versão atual ainda não exibe publicidade e não inclui o Google Mobile Ads SDK.
+Por isso, a declaração de anúncios no Play Console deve refletir a versão que
+está efetivamente publicada. **Não declarar "contém anúncios" antes de lançar
+uma build com anúncios.**
 
-Enquanto isso não estiver definido, o restante do checklist não adianta: a
-submissão cai na revisão de pagamentos.
+O Android deste projeto é uma **Trusted Web Activity (TWA)**: a interface é
+carregada do site no Chrome, não de uma tela nativa própria. Antes de ativar
+monetização, decidir e testar o formato compatível com essa arquitetura. A
+integração nativa do AdMob exige um App ID real, configuração do Manifest e
+build Android; não inserir IDs de teste ou placeholders em produção.
 
-> Observação: o `confirmarPagamentoSimulado()` hoje recusa PIX Avulso e Anual
-> com mensagem honesta de "gateway não conectado", e só o teste de 3 dias
-> libera acesso. Ou seja, no estado atual **não há cobrança real acontecendo** —
-> o que dá tempo de decidir o caminho antes de ligar qualquer gateway.
+Quando a publicidade for integrada:
+
+1. Criar/registrar o app no AdMob e obter o App ID e IDs das unidades.
+2. Definir formato, posicionamento e plataforma (PWA/TWA), com anúncios não
+   intrusivos e sem interromper geração, salvamento ou conferência.
+3. Atualizar a política de privacidade e consentimento antes de solicitar
+   anúncios personalizados; revisar a declaração Data safety, Advertising ID
+   e SDKs incluídos.
+4. Atualizar a declaração "Contém anúncios", ficha da loja e capturas no Play
+   Console; gerar, assinar e testar a nova versão Android.
+5. Testar com unidades de demonstração em desenvolvimento e confirmar que a
+   build de produção usa somente os IDs oficiais da conta.
 
 ---
 
@@ -74,8 +82,10 @@ como provedores de login — os dados vêm deles para você, e não o contrário
 - Gerenciamento de conta
 - Comunicações com o desenvolvedor (só para telefone/e-mail, com consentimento)
 
-Não marcar: publicidade ou marketing de terceiros, análise, personalização de
-anúncios, prevenção a fraude, conformidade legal.
+Para a versão atual, sem anúncios integrados, não marcar publicidade de
+terceiros ou personalização de anúncios. Ao integrar um provedor de anúncios,
+refazer esta avaliação com base nos SDKs e nos dados realmente coletados; não
+copiar esta resposta antiga para a versão monetizada.
 
 ---
 
@@ -83,7 +93,7 @@ anúncios, prevenção a fraude, conformidade legal.
 
 Responda com atenção — é aqui que um app de loteria costuma tropeçar.
 
-| Pergunta do questionário | Resposta | Por quê |
+| Pergunta do questionário | Resposta atual | Por quê |
 |---|---|---|
 | O app permite apostar dinheiro real? | **Não** | O app não recebe aposta nem paga prêmio |
 | O app ensina ou simula jogo de azar? | **Não** | Não há simulação de cassino nem de partida |
@@ -91,7 +101,7 @@ Responda com atenção — é aqui que um app de loteria costuma tropeçar.
 | Tem conteúdo sexual, violência, linguagem imprópria, drogas? | **Não** | — |
 | Tem interação entre usuários? | **Não** | Não há chat, comentário ou perfil público |
 | Compartilha localização? | **Não** | — |
-| Permite compras digitais? | Depende da decisão sobre pagamento (ver bloqueador acima) | — |
+| Permite compras digitais? | **Não** | O app não oferece novas compras ou planos |
 
 Classificação esperada: **18 anos**, por referência a jogos de azar. Marque o
 público-alvo como adulto; **não** inclua faixas infantis, ou o app entra na
@@ -147,9 +157,11 @@ microfone, contatos ou armazenamento externo. Nada a justificar no Console.
 
 ## Checklist antes de enviar
 
-**Decisão pendente**
+**Monetização atual**
 
-- [ ] Definir o caminho de pagamento (Play Billing, ou remover a venda do app)
+- O acesso é gratuito; não criar SKUs nem habilitar novas compras ou assinaturas.
+- A versão atual não exibe anúncios. Só atualizar a declaração de anúncios após
+  integrar, testar e publicar uma versão com publicidade.
 
 **Backend no ar** (ver `BACKEND_SETUP.md`)
 
@@ -166,7 +178,7 @@ microfone, contatos ou armazenamento externo. Nada a justificar no Console.
 - [ ] Questionário IARC respondido
 - [ ] Público-alvo: 18+, sem faixas infantis
 - [ ] Descrição afirmando que o app não recebe apostas nem paga prêmios
-- [ ] Declaração de anúncios: não contém
+- [ ] Declaração de anúncios da versão publicada: **não contém atualmente**; mudar para "contém anúncios" somente após integrar e publicar a monetização
 
 **Técnico (TWA)**
 

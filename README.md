@@ -1,12 +1,12 @@
-# Meu Volante PRO
+# LotoLab
 
 Aplicação web progressiva (PWA) autossuficiente para análise combinatória, telemetria estatística aeroespacial, gestão de carteira e rateio de bolões para Mega-Sena e Lotofácil.
 
-## Identidade e configuração comercial
+## Produto e configuração
 
-O nome comercial do produto é **Meu Volante PRO**. A interface usa uma linguagem de telemetria e engenharia de missão; o projeto não declara vínculo oficial com ou MIT. O código é distribuído sob a licença MIT disponível em `LICENSE`.
+O aplicativo oferece gratuitamente seus recursos de geração, análise, carteira e bolões. O cadastro é opcional e serve para sincronizar dados entre aparelhos; sem conta, a carteira fica neste aparelho. A interface usa linguagem de telemetria e engenharia de missão; o projeto não declara vínculo oficial com a CAIXA. O código é distribuído sob a licença MIT disponível em `LICENSE`.
 
-Antes de publicar a coleta de contatos, execute o arquivo `supabase/schema.sql` no SQL Editor do Supabase. Ele cria a tabela protegida `visitor_leads`, que recebe nome, e-mail, telefone e consentimento de comunicação. O aplicativo continua permitindo o teste gratuito, mas não deve enviar mensagens sem consentimento registrado.
+Antes de habilitar cadastro e coleta opcional de contatos, execute `supabase/schema.sql` no SQL Editor do Supabase. Ele cria a tabela protegida `visitor_leads`; mensagens de marketing só podem ser enviadas com consentimento registrado.
 
 Preencha `supportEmail` e `supportPhone` em `supabase/config.js` somente com os canais comerciais públicos. Chaves secretas e credenciais de gateway devem ficar nas variáveis de ambiente das Edge Functions.
 

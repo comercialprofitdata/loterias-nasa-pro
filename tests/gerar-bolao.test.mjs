@@ -192,16 +192,16 @@ test('a tela Gerar tem as abas Jogo e Bolão e carrega os dois arquivos novos', 
   }
 });
 
-test('Onda 1A: Bolão Turbo (Chave Pix, cobrança pendentes, resultado e 50 jogos PRO)', () => {
+test('Bolão Turbo: Chave Pix, cobranças pendentes, resultado e 50 jogos gratuitos', () => {
   const {
-    LIMITE_PRO_JOGOS,
+    MAX_JOGOS_POR_BOLO,
     textoConvite,
     textoPagamentos,
     textoCobrancaPendentes,
     textoResultadoBolao
   } = carregarBolao();
 
-  assert.equal(LIMITE_PRO_JOGOS, 50, 'PRO deve liberar até 50 jogos no bolão');
+  assert.equal(MAX_JOGOS_POR_BOLO, 50, 'todos os usuários podem gerar até 50 jogos por bolão');
 
   const bolaoPix = bolaoBase({ chavePix: 'vitorio@pix.com.br' });
   const convite = textoConvite(bolaoPix);
@@ -228,7 +228,7 @@ test('Onda 1A: Bolão Turbo (Chave Pix, cobrança pendentes, resultado e 50 jogo
   assert.match(resTxt, /Não é comprovante da CAIXA/);
 });
 
-test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Android v10', () => {
+test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Android v11 gratuito', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const fluxoCss = fs.readFileSync('css/fluxo-jogo.css', 'utf8');
   const ritualJs = fs.readFileSync('js/ritual.js', 'utf8');
@@ -243,7 +243,8 @@ test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Andr
   const androidFiles = [
     'android/app/build.gradle',
     'android/app/src/main/AndroidManifest.xml',
-    'android/app/src/main/java/br/dev/pd/meuvolante/DelegationService.java'
+    'android/app/src/main/java/br/dev/pd/meuvolante/DelegationService.java',
+    'android/twa-manifest.json'
   ];
   const androidFilesPresent = androidFiles.map((file) => fs.existsSync(file));
   assert.ok(androidFilesPresent.every(Boolean) || androidFilesPresent.every((present) => !present),
@@ -253,12 +254,15 @@ test('Onda 1A: Toast abaixo do header, Resumo Consolidado, OAuth Supabase e Andr
     const gradle = fs.readFileSync(androidFiles[0], 'utf8');
     const manifest = fs.readFileSync(androidFiles[1], 'utf8');
     const delegation = fs.readFileSync(androidFiles[2], 'utf8');
+    const twaManifest = JSON.parse(fs.readFileSync(androidFiles[3], 'utf8'));
 
     assert.match(gradle, /enableNotifications:\s*true/);
-    assert.match(gradle, /versionCode\s+10/);
-    assert.match(gradle, /com\.google\.androidbrowserhelper:billing:1\.2\.0/);
+    assert.match(gradle, /versionCode\s+11/);
+    assert.match(gradle, /versionName\s+"2\.5\.0"/);
+    assert.doesNotMatch(gradle, /com\.google\.androidbrowserhelper:billing/);
     assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
-    assert.match(manifest, /com\.android\.vending\.BILLING/);
-    assert.match(delegation, /DigitalGoodsRequestHandler/);
+    assert.doesNotMatch(manifest, /com\.android\.vending\.BILLING/);
+    assert.doesNotMatch(delegation, /DigitalGoodsRequestHandler/);
+    assert.equal(twaManifest.features.playBilling.enabled, false);
   }
 });

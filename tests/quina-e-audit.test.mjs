@@ -193,14 +193,14 @@ test('carteira, impressão, ciência MIT e push real suportam todas as 5 loteria
   assert.ok(fs.existsSync('.github/workflows/push-diario.yml'));
 });
 
-test('Onda 0: jornada inicial sem modal zumbi, 5 gerações livres, Mês da Sorte, Fechamentos 5 loterias, Modo Claro e segurança SQL/Play Billing', () => {
+test('Onda 0: acesso sem cadastro, Mês da Sorte, Fechamentos 5 loterias, Modo Claro e segurança de cobrança legada', () => {
   const redesignSrc = fs.readFileSync('js/redesign.js', 'utf8');
   assert.doesNotMatch(redesignSrc, /abrirModalSeletorPerfil\(\{\s*onboarding:\s*true\s*\}\)/);
   assert.match(redesignSrc, /<!-- Suporte -->/);
   assert.match(redesignSrc, /abrirModalAnalisarNumeros/);
 
   const cadastroSrc = fs.readFileSync('js/cadastro.js', 'utf8');
-  assert.match(cadastroSrc, /if \(amostras >= 5\)/);
+  assert.doesNotMatch(cadastroSrc, /amostras >= 5/, 'o acesso gratuito não pode voltar a limitar visitantes');
 
   const confSrc = fs.readFileSync('js/conferencia-real.js', 'utf8');
   const { avaliarBilhete } = new Function('window', 'document', `${confSrc}; return { avaliarBilhete };`)({}, { addEventListener() {} });

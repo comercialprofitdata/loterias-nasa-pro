@@ -23,7 +23,7 @@ jobs:
   disparar-push:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_PUSH_URL: https://kwiagspkzrnculrvtrmp.supabase.co/functions/v1/enviar-push
+      SUPABASE_PUSH_URL: https://nphtzdepmvsqcryomnfu.supabase.co/functions/v1/enviar-push
       PUSH_ADMIN_SECRET: ${{ secrets.PUSH_ADMIN_SECRET }}
       PUSH_NOTIFICATIONS_ENABLED: ${{ vars.PUSH_NOTIFICATIONS_ENABLED }}
     steps:

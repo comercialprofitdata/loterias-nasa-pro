@@ -1,8 +1,6 @@
 // ===================================================================
-// CADASTRO AO SALVAR: e-mail e telefone validados
+// Cadastro opcional para sincronizar a carteira entre aparelhos.
 // ===================================================================
-// Sem conta, a pessoa gera 1 jogo de amostra. Para o resto, cria uma conta só.
-// Quem já tinha cadastro, jogos ou login continua sem barreira.
 
 const DDDS_VALIDOS = new Set([
   11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28, 31, 32, 33, 34, 35, 37, 38,
@@ -51,9 +49,7 @@ function abrirContaNova(mensagem) {
 }
 
 window.exigirLeadAntesDeSalvar = function () {
-  if (temAcessoSemCadastro()) return true;
-  abrirContaNova('Crie sua conta para salvar seus jogos.');
-  return false;
+  return true;
 };
 
 /** Guarda a ação de salvar para concluí-la assim que a conta for criada. */
@@ -61,26 +57,7 @@ window.salvarDepoisDoCadastro = (acao) => { acaoAposCadastro = acao; };
 
 window.limitarGeracaoGratuita = function (qtd) {
   window.__ultimaGeracaoBloqueada = false;
-  if (temAcessoSemCadastro()) return qtd;
-
-  const bonus = Number(localStorage.getItem('lotolab_bonus_geracoes') || 0);
-  if (bonus > 0) {
-    localStorage.setItem('lotolab_bonus_geracoes', String(bonus - 1));
-    if (typeof toast === 'function') toast(`🪙 Geração bônus do Quiz usada! Restam ${bonus - 1}.`, '🎁');
-    return qtd;
-  }
-
-  const amostras = Number(localStorage.getItem('meu_volante_amostras') || 0);
-  // Permite 5 gerações livres antes de pedir conta (sem bloquear no 1º clique!)
-  if (amostras >= 5) {
-    window.__ultimaGeracaoBloqueada = true;
-    abrirContaNova('Gostou? Crie sua conta grátis para gerar mais jogos e salvar na Carteira.');
-    return 0;
-  }
-
-  localStorage.setItem('meu_volante_amostras', String(amostras + 1));
-  window.setQtdJogosParaGerar?.(1);
-  return 1;
+  return qtd;
 };
 
 async function criarConta(evento) {

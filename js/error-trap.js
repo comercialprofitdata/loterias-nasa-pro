@@ -46,7 +46,18 @@
     // 2. Telemetria remota assíncrona (Supabase se disponível)
     try {
       if (window.supabaseClient && typeof window.supabaseClient.from === 'function') {
-        window.supabaseClient.from('telemetry_errors').insert([registro]).then(({ error }) => {
+        window.supabaseClient.from('telemetry_errors').insert([{
+          tipo: registro.tipo,
+          mensagem: registro.mensagem,
+          arquivo: registro.arquivo,
+          linha: registro.linha,
+          coluna: registro.coluna,
+          stack: registro.stack,
+          url: registro.url,
+          user_agent: registro.userAgent,
+          tela: registro.tela,
+          data_hora: registro.dataHora
+        }]).then(({ error }) => {
           if (error && error.code !== '42P01') { // ignora se tabela ainda não criada
             console.debug('[ErrorTrap] Telemetria remota:', error.message);
           }

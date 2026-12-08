@@ -396,31 +396,12 @@
       }
     }
 
-    // GESTÃO DE PLANOS SAAS (FREE vs. PRO)
-    // A autoridade do plano deve vir de uma sessão validada no servidor.
+    // O produto está em modo gratuito; o estado legado do plano não restringe recursos.
     let planoUsuario = 'free';
 
-    // Existia um segundo modal de paywall (#modal-paywall-pro) com um código
-    // PIX copia-e-cola FIXO no HTML, sem relação com nenhuma cobrança real.
-    // O botão de confirmação já dizia "protótipo ainda não conectado" — não
-    // mentia — mas o QR/copia-e-cola exibido antes disso induzia o usuário a
-    // tentar pagar um código que nunca compensaria em lugar nenhum. Removido
-    // esse modal e suas 5 funções de apoio; abrirModalPaywall() agora só
-    // explica o motivo (toast) e abre o checkout real (js/checkout-asaas.js).
     function abrirModalPaywall(origem = 'geral') {
-      const motivos = {
-        multi_jogos: 'A geração simultânea de 2, 3 ou 5 apostas com verificação cruzada é exclusiva do Plano PRO.',
-        carteira_limite: 'Você atingiu o limite de 10 jogos salvos no Plano Grátis. Faça upgrade para salvar bilhetes ilimitados.',
-        lote_salvar: 'O salvamento e exportação em lote de todas as apostas requer o Plano PRO.',
-        bateria_testes: 'Este indicador faz parte do plano Pro. O Plano Grátis mostra 2 dos 6 testes.',
-        score_telemetria: 'O resumo dos 6 indicadores está disponível no plano Pro.'
-      };
-
-      if (origem !== 'header' && origem !== 'home' && origem !== 'drawer' && origem !== 'banner_volante' && motivos[origem]) { toast(motivos[origem], '🔒'); }
-      tocarBeep('alert');
-
-      if (typeof abrirModalUpgrade === 'function') {
-        abrirModalUpgrade(origem);
+      if (origem !== 'header' && origem !== 'home' && origem !== 'drawer' && origem !== 'banner_volante') {
+        toast('Todos os recursos do LotoLab estão disponíveis gratuitamente.', 'ℹ️');
       }
     }
 
@@ -430,26 +411,11 @@
       const iconeTopo = document.getElementById('icone-plano-topo');
       const bannerCta = document.getElementById('banner-cta-pro-volante');
 
-      if (planoUsuario === 'pro') {
-        if (btnStatus) {
-          btnStatus.className = 'cursor-pointer text-[9px] px-2 py-0.5 rounded font-black border transition active:scale-95 flex items-center gap-1 bg-emerald-950/80 border-emerald-500 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.3)]';
-        }
-        if (iconeTopo) iconeTopo.innerText = '👑';
-        if (labelTopo) labelTopo.innerText = 'PLANO PRO';
-        if (bannerCta) bannerCta.classList.add('hidden');
-      } else {
-        if (btnStatus) {
-          btnStatus.className = 'cursor-pointer text-[9px] px-2 py-0.5 rounded font-black border transition active:scale-95 flex items-center gap-1 bg-amber-950/80 border-amber-500 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.25)] animate-pulse';
-        }
-        if (iconeTopo) iconeTopo.innerText = '⚡';
-        if (labelTopo) labelTopo.innerText = 'FREE • SEJA PRO';
-        if (bannerCta) bannerCta.classList.remove('hidden');
-      }
-
-      [2, 3, 5].forEach(q => {
-        const selo = document.getElementById(`selo-pro-qtd-${q}`);
-        if (selo) selo.style.display = planoUsuario === 'pro' ? 'none' : 'inline-block';
-      });
+      btnStatus?.remove();
+      bannerCta?.remove();
+      if (iconeTopo) iconeTopo.innerText = '✓';
+      if (labelTopo) labelTopo.innerText = 'GRÁTIS • COMPLETO';
+      [2, 3, 5].forEach((q) => document.getElementById(`selo-pro-qtd-${q}`)?.remove());
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -678,12 +644,8 @@
     window.removerDezenaDoJogo = removerDezenaDoJogo;
 
     function setQtdJogosParaGerar(qtd) {
-      if (qtd > 1 && !verificarAcessoRecursoVip('Geração de Múltiplos Jogos Simultâneos')) return;
-      if (qtd > 1 && planoUsuario !== 'pro') {
-        abrirModalPaywall('multi_jogos');
-        return;
-      }
-      qtdApostasDesejada = qtd;
+      qtdApostasDesejada = Math.max(1, Math.min(50, Number.parseInt(qtd, 10) || 1));
+      qtd = qtdApostasDesejada;
       tocarBeep('click');
       vibrarHaptico(15);
       [1, 2, 3, 5].forEach(q => {
@@ -1013,7 +975,6 @@
         const marcado = jogo.includes(numVal);
         const ehFixo = fixos.includes(numVal);
         const ehProibido = proibidos.includes(numVal);
-        const ehNumeroBloqueado = numerosBloqueados.has(numVal) && marcado;
         const numStr = String(numVal).padStart(2, '0');
 
         const linhaNum = Math.floor((i - 1) / 10) + 1;
@@ -1038,25 +999,11 @@
 
         if (ehFixo) estilo = 'bg-emerald-900/90 text-emerald-300 border-2 border-emerald-400 font-black shadow';
         else if (ehProibido) estilo = 'bg-rose-950/90 text-rose-400 border-2 border-rose-600 line-through opacity-60';
-        else if (ehNumeroBloqueado) estilo = 'bg-amber-950/90 text-amber-300 border-2 border-amber-400 font-black scale-105 shadow-md shadow-amber-500/30';
         else if (marcado) estilo = modalidadeAtual === 'megasena' ? 'volante-marcado-mega' : 'volante-marcado-loto';
-
-        if (ehNumeroBloqueado) {
-          btn.innerHTML = `<span class="flex items-center gap-0.5">${numStr}<span class="text-[8px]">🔒</span></span>`;
-          btn.title = 'Dezena bloqueada! Assine PRO para desbloquear gerações ilimitadas.';
-        } else {
-          btn.innerText = numStr;
-        }
+        btn.innerText = numStr;
 
         btn.className = `volante-btn rounded-xl font-bold text-xs transition active:scale-90 flex items-center justify-center ${estilo}`;
-        btn.onclick = () => {
-          if (ehNumeroBloqueado) {
-            toast('Você alcançou o limite de gerações gratuitas. Assine PRO para gerar quantas apostas quiser!', '🔒');
-            abrirModalPaywall('multi_jogos');
-            return;
-          }
-          clicarNumeroVolante(numVal);
-        };
+        btn.onclick = () => clicarNumeroVolante(numVal);
         grid.appendChild(btn);
       }
     }
@@ -1167,12 +1114,10 @@
         return;
       }
 
-      const ehPro = planoUsuario === 'pro' || (usuarioSessao && usuarioSessao.tipo === 'master_founder');
       const numerosBloqueados = new Set();
 
       jogo.forEach((num) => {
         const ehFixo = getFixos().includes(num);
-        const ehNumeroBloqueado = numerosBloqueados.has(num);
         const cor = ehFixo
           ? 'bg-emerald-400 text-slate-950 ring-2 ring-emerald-300'
           : (modalidadeAtual === 'megasena'
@@ -1183,42 +1128,17 @@
                 ? 'bg-orange-500 text-white font-black'
                 : (modalidadeAtual === 'diadesorte' ? 'bg-amber-400 text-slate-950 font-black' : 'bg-purple-600 text-white'))));
 
-        if (ehNumeroBloqueado) {
-          const btnVip = document.createElement('button');
-          btnVip.type = 'button';
-          btnVip.onclick = () => abrirModalPaywall('desbloquear_dezenas');
-          btnVip.className = 'w-10 h-10 rounded-xl bg-amber-950/90 border-2 border-amber-400 text-amber-300 font-black text-[10px] flex items-center justify-center shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition font-mono cursor-pointer';
-          btnVip.title = 'Dezena bloqueada! Clique para desbloquear';
-          btnVip.innerHTML = '🔒';
-          display.appendChild(btnVip);
-        } else {
-          const badge = document.createElement('button');
-          badge.type = 'button';
-          badge.className = `w-10 h-10 rounded-xl ${cor} font-bold text-xs flex items-center justify-center shadow-sm font-mono relative active:scale-90 transition cursor-pointer`;
-          badge.title = `Remover dezena ${String(num).padStart(2, '0')} do jogo`;
-          badge.setAttribute('aria-label', badge.title);
-          badge.innerHTML = ehFixo
-            ? `${String(num).padStart(2, '0')}<span class="absolute -top-1 -right-1 text-[8px] leading-none">📌</span>`
-            : String(num).padStart(2, '0');
-          badge.onclick = () => removerDezenaDoJogo(num);
-          display.appendChild(badge);
-        }
+        const badge = document.createElement('button');
+        badge.type = 'button';
+        badge.className = `w-10 h-10 rounded-xl ${cor} font-bold text-xs flex items-center justify-center shadow-sm font-mono relative active:scale-90 transition cursor-pointer`;
+        badge.title = `Remover dezena ${String(num).padStart(2, '0')} do jogo`;
+        badge.setAttribute('aria-label', badge.title);
+        badge.innerHTML = ehFixo
+          ? `${String(num).padStart(2, '0')}<span class="absolute -top-1 -right-1 text-[8px] leading-none">📌</span>`
+          : String(num).padStart(2, '0');
+        badge.onclick = () => removerDezenaDoJogo(num);
+        display.appendChild(badge);
       });
-
-      if (numerosBloqueados.size > 0) {
-        const banner = document.createElement('div');
-        banner.className = 'w-full mt-2 p-2.5 rounded-2xl bg-amber-950/40 border border-amber-500/50 flex items-center justify-between gap-2 font-sans text-xs';
-        banner.innerHTML = `
-          <div class="text-left">
-            <div class="text-amber-300 font-bold text-[11px]">🔒 ${numerosBloqueados.size} dezenas bloqueadas</div>
-            <div class="text-slate-300 text-[10px]">Desbloqueie gerações ilimitadas no Plano PRO</div>
-          </div>
-          <button type="button" onclick="abrirModalPaywall('desbloquear_todas')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[11px] shadow active:scale-95 transition whitespace-nowrap">
-            👑 Desbloquear
-          </button>
-        `;
-        display.appendChild(banner);
-      }
 
       if (jogo.length >= config.minDezenas) {
         const k = config.minDezenas;
@@ -2460,10 +2380,6 @@ function gerarPalpiteInteligente() {
       if (typeof window.exigirLeadAntesDeSalvar === 'function' && !window.exigirLeadAntesDeSalvar()) {
         return;
       }
-      if (planoUsuario !== 'pro') {
-        abrirModalPaywall('lote_salvar');
-        return;
-      }
       if (!loteApostasGeradas || loteApostasGeradas.length === 0) return;
       const config = getConfigAtual();
       const inputData = document.getElementById('input-data-jogo-alvo')?.value;
@@ -2720,15 +2636,7 @@ function gerarPalpiteInteligente() {
     };
 
     window.exigirLeadAntesDeSalvar = function (mensagem = 'Identifique-se com seu E-mail ou WhatsApp para salvar seus bilhetes!') {
-      if (window.usuarioEstaIdentificado()) return true;
-
-      toast(mensagem, '📋');
-      tocarBeep('alert');
-      setTimeout(() => {
-        if (typeof abrirModalAuth === 'function') abrirModalAuth();
-        else if (typeof abrirModalAuthOuPerfil === 'function') abrirModalAuthOuPerfil();
-      }, 300);
-      return false;
+      return true;
     };
 
     function salvarJogoNaCarteira() {
@@ -2737,10 +2645,6 @@ function gerarPalpiteInteligente() {
         return;
       }
 
-      if (planoUsuario !== 'pro' && carteiraJogos.length >= 10) {
-        abrirModalPaywall('carteira_limite');
-        return;
-      }
       const jogo = getJogoAtual();
       const config = getConfigAtual();
       if (jogo.length < config.minDezenas) { toast(`Mínimo de ${config.minDezenas} dezenas!`, "⚠️"); tocarBeep('alert'); return; }
@@ -3661,7 +3565,7 @@ function gerarPalpiteInteligente() {
             select.value = 'mega-10-quina';
             atualizarResumoFechamento();
           }
-          toast(`🎯 Orçamento VIP: Fechamento 10 Dezenas (Quina) ativado!`, '💰');
+          toast(`🎯 Orçamento: Fechamento 10 Dezenas (Quina) ativado!`, '💰');
         }
       } else {
         if (valor <= 15) {
@@ -4067,13 +3971,6 @@ function executarDesdobramento() {
         return;
       }
       if (jogosFechamentoGerados.length === 0) return;
-      const ehPro = (typeof planoUsuario !== 'undefined' && planoUsuario === 'pro') ||
-        (typeof usuarioSessao !== 'undefined' && (usuarioSessao?.tipo === 'master_founder' || usuarioSessao?.tipo === 'vip_convidado' || usuarioSessao?.plano === 'pro'));
-      if (!ehPro && (carteiraJogos.length + jogosFechamentoGerados.length) > 10) {
-        if (typeof abrirModalPaywall === 'function') abrirModalPaywall('carteira_limite');
-        else toast('Limite de 10 jogos do plano grátis atingido. Veja os planos para salvar fechamentos completos.', '⚠️');
-        return;
-      }
       const config = getConfigAtual();
       const infoSorteio = typeof window.obterInfoProximoSorteio === 'function'
         ? window.obterInfoProximoSorteio(modalidadeAtual)
@@ -5763,17 +5660,9 @@ function abrirModalDialog(msg, callback) {
       abrirAcessoMasterDialog();
     }
 
-    // Trava para verificar se o usuário pode usar recurso VIP
+    // Mantido como compatibilidade para chamadas antigas; não há recursos pagos.
     function verificarAcessoRecursoVip(recursoNome = 'este recurso') {
-      if (usuarioSessao && usuarioSessao.tipo === 'master_founder') {
-        return true; // Fundador tem acesso ilimitado a tudo
-      }
-      if (planoUsuario === 'pro') {
-        return true; // Assinante VIP tem acesso
-      }
-      // Bloqueia e abre o Paywall com o motivo
-      abrirModalPaywall(recursoNome);
-      return false;
+      return true;
     }
 
 

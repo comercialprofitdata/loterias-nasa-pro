@@ -1,4 +1,4 @@
-# Ficha da Google Play: LotoLab (v10 / 2.4.0 — ASO Atualizado)
+# Ficha da Google Play: LotoLab (v11 / 2.5.0 — rascunho)
 
 ## Textos (ASO Otimizado — prontos para copiar e colar no Play Console)
 
@@ -8,18 +8,18 @@
 **Descrição curta (até 80 caracteres — 79 usados):**
 `Bolão com Pix, gerador e conferência oficial: Mega, Lotofácil, Quina e mais.`
 
-**Notas da versão v10 (`2.4.0` — até 500 caracteres — 412 usados):**
+**Notas da versão v11 (`2.5.0` — rascunho para a próxima publicação):**
 ```text
-Novidades da versão 2.4.0:
-• 5 loterias completas: Mega-Sena, Lotofácil, Quina, Lotomania (com Jogo Espelho) e Dia de Sorte (com Mês da Sorte).
-• Bolão Turbo: informe sua Chave Pix, cobre pendentes no WhatsApp em 1 toque e compartilhe o rateio de prêmios por cota.
-• Conferência consolidada de vários jogos de uma vez.
-• Suporte nativo a notificações de sorteios e app até 95% mais leve na abertura.
+Novidades da versão 2.5.0:
+• Todos os recursos estão disponíveis gratuitamente, sem planos ou compras no aplicativo.
+• Gere e salve jogos, organize bolões e confira resultados sem precisar criar uma conta.
+• Conta opcional para sincronização entre dispositivos.
+• Esta versão ainda não exibe anúncios.
 ```
 
 **Descrição completa:**
 ```text
-O LotoLab reúne gerador de jogos, conferência contra resultados oficiais e organizador completo de bolões para Mega-Sena, Lotofácil, Quina, Lotomania e Dia de Sorte — tudo em uma interface limpa, rápida e transparente.
+O LotoLab reúne gerador de jogos, conferência contra resultados oficiais e organizador completo de bolões para Mega-Sena, Lotofácil, Quina, Lotomania e Dia de Sorte — tudo em uma interface limpa, rápida e transparente. Todos os recursos estão disponíveis gratuitamente, sem planos ou compras no aplicativo. Não são necessários cadastro nem conta para usar os recursos; a conta é opcional para sincronização.
 
 Seja para montar seu volante, conferir vários bilhetes de uma só vez ou organizar o bolão da firma e da família sem planilha, o LotoLab coloca tudo na palma da mão.
 
@@ -57,14 +57,16 @@ No Google Play Console (*Crescer > Presença na loja > Configurações da loja >
 - **Exclusão de conta:** https://loterias.pd.dev.br/excluir-conta.html
 - **E-mail de suporte:** comercial.profitdata@gmail.com
 
-## SKUs de Assinatura (Google Play Billing — criar no Play Console antes de desligar modo gratuito da loja)
-1. **`lotolab_pro_mensal`** — Assinatura mensal recorrente — **R$ 6,90/mês**
-2. **`lotolab_pro_anual`** — Assinatura anual recorrente — **R$ 19,90/ano** *(oferta de lançamento; espaço futuro para R$ 29,90/ano)*
+## Monetização e compras
+- O modelo atual é gratuito. Não criar SKUs, planos, cupons ou compras no aplicativo.
+- A versão 2.5.0 ainda não exibe anúncios. Não declarar anúncios na Play Console até que uma versão com publicidade esteja integrada e publicada.
+- A remoção da cobrança no app não cancela automaticamente assinaturas antigas nem gera reembolso. Verificar contratos ativos e orientar clientes a gerenciar assinaturas Google Play na Play Store; contratos de outros provedores seguem o canal de atendimento correspondente.
 
 ## Checklist de Declarações no Console
 - **Categoria:** Ferramentas ou Produtividade (sem usar "Jogos").
-- **Anúncios:** Não contém.
+- **Anúncios na versão 2.5.0:** Não contém; reavaliar somente quando a publicidade estiver integrada.
 - **Público-alvo:** 18+ ("Restringir acesso de menores" ativado).
 - **Apps do governo:** Não.
 - **Jogos de azar com dinheiro real:** Não (não aceita apostas nem movimenta dinheiro).
-- **Permissões no v10:** `POST_NOTIFICATIONS` (avisos opcionais de sorteio/acumulados) e `com.android.vending.BILLING` (assinaturas digitais opcionais Google Play).
+- **Permissões na versão 2.5.0:** `POST_NOTIFICATIONS` (avisos opcionais). A configuração Android local removeu `com.android.vending.BILLING`; confirme as permissões do AAB gerado antes de enviar.
+- **Versão atualmente publicada:** confirmar no Play Console. O v10 pode continuar mostrando permissões de cobrança até a publicação de um novo AAB; não trate a configuração local como uma atualização já publicada.

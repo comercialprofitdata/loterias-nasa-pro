@@ -1,7 +1,10 @@
-# 🧪 TESTING CHECKLIST - Meu Volante PRO
+# TESTING CHECKLIST - LotoLab
+
+> The current app is free. Do not execute legacy plan, checkout, or paywall tests; use the free-access checklist below and the current listing in `marketing/ficha-google-play.md`.
+
 ## Validação Completa (Manual + Automatizada)
 
-**Data:** 11 de Setembro de 2026  
+**Data:** 7 de dezembro de 2026
 **Tester:** Você  
 **Ambiente:** GitHub Pages + Supabase  
 
@@ -51,46 +54,13 @@
 
 ---
 
-## 💰 FASE 2: UPGRADE MODAL & PAYWALL
+## FASE 2: ACESSO GRATUITO
 
-### Abrir Modal
-- [ ] Botão "Ver Planos" (no home) abre modal
-- [ ] Botão "Conhecer recursos" (hero card) abre modal
-- [ ] Botão "Status do Plano" (header) abre modal
-
-### Modal Renderização
-- [ ] Modal aparece com fade-in animation
-- [ ] 4 planos visíveis: FREE, Avulso, Mensal, Anual
-- [ ] Plano "Mensal" tem badge "RECOMENDADO" e destaque visual
-- [ ] Cores diferenciadas por plano (slate, emerald, cyan, amber)
-- [ ] Scroll funciona se conteúdo > viewport
-
-### Interação com Planos
-- [ ] Clique em "FREE" → mensagem "Seu plano atual"
-- [ ] Clique em "Avulso" (R$ 5,90) → abre checkout PIX
-  - [ ] QR Code exibido (simulado)
-  - [ ] Botão "Copiar Código PIX" → copia para clipboard
-  - [ ] Timeout de 10 minutos visível
-  - [ ] Botão "Confirmei Pagamento" → confirmação com celebração
-- [ ] Clique em "Mensal" (R$ 29,90) → abre trial
-  - [ ] Input de email aparece
-  - [ ] Badge "3 DIAS GRÁTIS" visível
-  - [ ] Sem cobro de cartão mencionado
-  - [ ] Botão "Ativar Teste" → confirmação
-- [ ] Clique em "Anual" (R$ 197) → checkout anual
-  - [ ] Desconto "45% OFF" destacado
-  - [ ] Economia "R$ 161,80/ano" visível
-
-### Modal Closure
-- [ ] Botão X fecha modal
-- [ ] Clique fora (no backdrop) fecha modal
-- [ ] Tecla ESC fecha modal (se implementado)
-
-### Confirmação de Upgrade
-- [ ] Tela de sucesso com 🎉 emoji grande
-- [ ] Mensagem "Conta Promovida!"
-- [ ] Botão "Começar Agora" fecha modal
-- [ ] localStorage atualizado (plano_nasa_ativo)
+- [ ] Visitante consegue gerar e salvar jogos sem cadastro ou créditos.
+- [ ] Bolões, carteira, fechamentos e indicadores não exibem limites pagos.
+- [ ] Nenhuma tela oferece planos, checkout, cupons ou compras.
+- [ ] Conta permanece opcional e é solicitada apenas para sincronização.
+- [ ] Cancelamento de contratos anteriores continua acessível aos clientes existentes.
 
 ---
 
@@ -233,11 +203,10 @@ Abra DevTools → Lighthouse → Generate report:
 
 ### Fluxo de Conversão
 1. [ ] Visitante abre home
-2. [ ] Vê hero card + 1 CTA
-3. [ ] Clica "Gerar um Jogo" → vai pra aba Gerar
-4. [ ] Clica "Ver Planos" → modal upgrade
-5. [ ] Seleciona "Mensal" → trial flow
-6. [ ] Confirma → sucesso com celebração
+2. [ ] Abre a área Gerar sem ser direcionado a um paywall
+3. [ ] Gera e salva um jogo sem cadastro
+4. [ ] Organiza um bolão e confere um resultado
+5. [ ] Confirma que cadastro é opcional para sincronização
 
 ### Fluxo de Admin
 1. [ ] Abrir com `?admin=true`

@@ -3,8 +3,8 @@
 // Preencha somente depois de criar o projeto Supabase.
 window.NASA_SUPABASE_CONFIG = {
   businessName: 'LotoLab',
-  url: 'https://kwiagspkzrnculrvtrmp.supabase.co',
-  anonKey: 'sb_publishable_afUKxEsidmT7QAWT4OI9Rw_kKAxXyYH',
+  url: 'https://nphtzdepmvsqcryomnfu.supabase.co',
+  anonKey: 'sb_publishable_QIaYef-9CldoYBLApfOUcw_MQpNcLtv',
   googleEnabled: false,
   metaEnabled: false,
   supportEmail: 'comercial.profitdata@gmail.com',

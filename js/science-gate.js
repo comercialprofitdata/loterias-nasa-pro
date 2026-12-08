@@ -1,27 +1,15 @@
 // ===================================================================
-// SCIENCE GATE - Generous First Experience & Clean Paywall Logic
+// SCIENCE GATE - Todos os indicadores ficam disponíveis gratuitamente
 // ===================================================================
 
 const TESTES_BLOQUEADOS_FREE = [2, 3, 5, 6];
 
 function usuarioEhPro() {
-  if (typeof usuarioSessao !== 'undefined' && usuarioSessao && usuarioSessao.tipo === 'master_founder') return true;
-  return typeof planoUsuario !== 'undefined' && planoUsuario === 'pro';
+  return true;
 }
 
-/**
- * 1º Jogo Sempre 100% Liberado de Cortesia
- * Permite ao usuário experimentar todos os 6 testes e score de telemetria
- * sem nenhum cadeado na primeira vez.
- */
 function primeiroJogoLiberado() {
-  try {
-    const salvo = localStorage.getItem('nasa_primeiro_jogo_visto');
-    if (!salvo) {
-      return true;
-    }
-  } catch (e) {}
-  return false;
+  return true;
 }
 
 function marcarPrimeiroJogoVisto() {
@@ -67,9 +55,6 @@ function removerTravaCientifica(card) {
   if (overlay) overlay.remove();
 }
 
-/**
- * Aplica trava apenas se não for PRO E já tiver usado a degustação do 1º jogo
- */
 function aplicarGateCientificoNasa() {
   const pro = usuarioEhPro();
   const liberadoCortesia = primeiroJogoLiberado();
@@ -156,5 +141,5 @@ function aplicarGateCientificoNasa() {
 
 document.addEventListener('DOMContentLoaded', function () {
   aplicarGateCientificoNasa();
-  console.log('🔬 Science gate generoso ativo (1º jogo livre)');
+  console.log('🔬 Todos os indicadores estão liberados');
 });
