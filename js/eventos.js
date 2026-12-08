@@ -18,7 +18,20 @@ function emailReal(email) {
   return email && !String(email).endsWith('@loteriasnasa.pro') ? email : null;
 }
 
+// Envia a mesma ação ao Google Analytics (gtag em index.html), só com o nome
+// da ação, o detalhe curto e a modalidade. Nunca e-mail, telefone ou dezenas.
+function enviarAoAnalytics(evento, detalhe) {
+  try {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', String(evento).slice(0, 40), {
+      detalhe: String(detalhe).slice(0, 80),
+      modalidade: typeof modalidadeAtual !== 'undefined' ? modalidadeAtual : undefined
+    });
+  } catch (_) { }
+}
+
 async function registrarEvento(evento, detalhe = '') {
+  enviarAoAnalytics(evento, detalhe);
   const cliente = typeof obterClienteSupabase === 'function' ? obterClienteSupabase() : null;
   if (!cliente) {
     console.warn('Evento de uso não registrado: cliente Supabase indisponível.');

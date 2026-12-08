@@ -3,8 +3,8 @@
 // Estratégia: Cache-First para assets estáticos, Network-First para dados
 // =========================================================================
 
-const CACHE_NAME = 'loterias-nasa-pro-v20261208.3';
-const CACHE_STATIC = 'nasa-static-v20261208.3';
+const CACHE_NAME = 'loterias-nasa-pro-v20261208.4';
+const CACHE_STATIC = 'nasa-static-v20261208.4';
 
 // Assets críticos para funcionamento offline
 const ASSETS_TO_CACHE = [
@@ -104,8 +104,8 @@ self.addEventListener('fetch', (event) => {
   // Ignora requisições de extensões de navegador
   if (!event.request.url.startsWith('http')) return;
 
-  // Anúncios do Google (AdSense) passam direto pela rede, sem cache.
-  if (/(googlesyndication|doubleclick|googleadservices|adtrafficquality)\./.test(url.hostname)) return;
+  // Anúncios (AdSense) e medição (Analytics) do Google passam direto pela rede, sem cache.
+  if (/(googlesyndication|doubleclick|googleadservices|adtrafficquality|googletagmanager|google-analytics)\./.test(url.hostname)) return;
 
   // Para APIs externas (Caixa, etc.) — Network-First com fallback
   const isApiRequest = url.hostname !== self.location.hostname &&
