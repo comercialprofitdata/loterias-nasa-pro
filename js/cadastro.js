@@ -84,13 +84,30 @@ async function criarConta(evento) {
   });
   if (error || data?.user?.identities?.length === 0) {
     const excesso = error && (error.status === 429 || /rate limit|too many/i.test(error.message || ''));
+    // Com a confirmação de e-mail desligada, e-mail já cadastrado volta como
+    // erro "user_already_exists". Antes a pessoa via "Confira os dados" e
+    // desistia; em 08/12/2026 todas as falhas com e-mail conhecido eram isso.
+    const jaExiste = !error || error.code === 'user_already_exists' || error.code === 'email_exists'
+      || /already (been )?registered|already exists/i.test(error.message || '');
+    const motivo = jaExiste ? 'email_ja_existe' : String(error.code || error.status || 'erro').slice(0, 40);
+    window.registrarEvento?.(excesso ? 'cadastro_limite_email' : 'cadastro_falhou', motivo);
+
+    if (jaExiste) {
+      // O campo de e-mail é o mesmo nas duas abas: a pessoa só digita a senha.
+      window.alternarAbaAuth?.('entrar');
+      const campoSenha = document.getElementById('input-auth-senha');
+      if (campoSenha) { campoSenha.value = ''; campoSenha.focus(); }
+      toast('Você já tem conta com este e-mail. Digite sua senha para entrar ou toque em "Esqueci a senha".', '🔑');
+      return;
+    }
+    const mensagens = {
+      email_address_invalid: 'Esse e-mail não foi aceito. Confira se está certo ou use outro.',
+      weak_password: 'Escolha uma senha mais forte, com letras e números.',
+      signup_disabled: 'Novos cadastros estão pausados no momento. Tente mais tarde.'
+    };
     toast(excesso
       ? 'Muita gente se cadastrando agora. Tente de novo em alguns minutos; seus dados estão certos.'
-      : (error ? 'Não foi possível criar a conta. Confira os dados.' : 'Este e-mail já tem conta. Toque em Entrar.'), '⚠️');
-    // Guarda o motivo (código do Supabase, sem dados da pessoa) para
-    // descobrir por que os cadastros falham.
-    const motivo = error ? String(error.code || error.status || 'erro').slice(0, 40) : 'email_ja_existe';
-    window.registrarEvento?.(excesso ? 'cadastro_limite_email' : 'cadastro_falhou', motivo);
+      : (mensagens[error.code] || 'Não foi possível criar a conta agora. Tente de novo em instantes.'), '⚠️');
     return;
   }
   const consentimentoEm = new Date().toISOString();
