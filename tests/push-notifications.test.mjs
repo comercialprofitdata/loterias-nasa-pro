@@ -250,7 +250,7 @@ test('Resumo diário limita resultados a seis dias e uma mensagem de conteúdo p
 test('Workflow consulta resultados diariamente e mantém o quiz semanal opcional', () => {
   const workflow = fs.readFileSync('.github/workflows/push-diario.yml', 'utf8');
   assert.match(workflow, /cron: '0 12 \* \* 0'/);
-  assert.match(workflow, /cron: '0 1 \* \* \*'/);
+  assert.match(workflow, /cron: '\*\/15 0-2 \* \* \*'/);
   assert.doesNotMatch(workflow, /cron: '0 12 \* \* \*'/);
   assert.match(workflow, /tipo=resultado_diario/);
   assert.match(workflow, /PUSH_NOTIFICATIONS_ENABLED=true[\s\S]*?exit 1/);

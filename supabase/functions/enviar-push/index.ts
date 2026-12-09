@@ -107,6 +107,17 @@ async function montarPayloadResultadoDiario() {
   }
 
   if (Object.keys(resultadosPorModalidade).length === 0) return null
+
+  // Consultado de 15 em 15 minutos depois das 21h. Em dia de Mega, espera as
+  // duas loterias saírem para mandar um aviso só; às 23h manda o que tiver.
+  const agoraBR = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }))
+  const diaSemana = agoraBR.getDay()
+  const esperadas = [
+    ...(diaSemana >= 1 && diaSemana <= 6 ? ["lotofacil"] : []),
+    ...([2, 4, 6].includes(diaSemana) ? ["megasena"] : [])
+  ]
+  const faltando = esperadas.filter((id) => !resultadosPorModalidade[id])
+  if (faltando.length > 0 && agoraBR.getHours() < 23) return null
   return {
     title: "🎯 Resultados oficiais de hoje",
     body: "Confira os resultados oficiais das modalidades que você selecionou.",
