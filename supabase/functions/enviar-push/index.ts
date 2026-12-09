@@ -54,8 +54,23 @@ async function consultarUltimoCaixa(modalidade = "megasena") {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch (error) {
-    console.error(`Não foi possível consultar a CAIXA para ${modalidade}:`, error)
-    throw new Error(`Consulta oficial da CAIXA falhou para ${modalidade}.`)
+    // A CAIXA costuma recusar servidores; usa o espelho público dos mesmos resultados.
+    console.warn(`CAIXA recusou ${modalidade}, usando o espelho:`, error)
+    try {
+      const res = await fetch(`https://loteriascaixa-api.herokuapp.com/api/${modalidade}/latest`, { headers: { Accept: "application/json" } })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const d = await res.json()
+      return {
+        numero: d.concurso,
+        dataApuracao: d.data,
+        listaDezenas: d.dezenas || [],
+        acumulado: Boolean(d.acumulou),
+        valorEstimadoProximoConcurso: d.valorEstimadoProximoConcurso
+      }
+    } catch (erroEspelho) {
+      console.error(`Espelho também falhou para ${modalidade}:`, erroEspelho)
+      throw new Error(`Consulta de resultado falhou para ${modalidade}.`)
+    }
   }
 }
 
