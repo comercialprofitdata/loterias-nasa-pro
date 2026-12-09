@@ -1,0 +1,32 @@
+{
+  "posts": [
+    {
+      "dia": "segunda 14-12", "hora": "19h", "tema": "Gastos",
+      "titulo": "Quanto você gastou com loteria em 2026?",
+      "texto": "Pouca gente sabe. Anote cada jogo e veja o total do mês e do ano.",
+      "legenda": "Antes de pensar na Virada, vale olhar para trás: quanto foi para a loteria neste ano? No LotoLab, cada jogo salvo entra na Carteira com o valor, e você vê o total do mês. Jogue só com o que não faz falta. App independente, sem vínculo com a Caixa. +18",
+      "hashtags": ["LotoLab", "ControleDeGastos", "MegaSena", "Lotofacil", "JogoResponsavel"]
+    },
+    {
+      "dia": "quarta 16-12", "hora": "19h", "tema": "Chances",
+      "titulo": "Mega da Virada:<br>1&nbsp;em&nbsp;50.063.860",
+      "texto": "É a chance de um jogo simples de 6 dezenas. Igual a qualquer outro concurso.",
+      "legenda": "A Mega da Virada tem prêmio maior, mas a chance de um jogo simples é a mesma de sempre: 1 em 50.063.860. Saber o número real ajuda a decidir quanto gastar. O app não prevê resultados nem aumenta chances. App independente, sem vínculo com a Caixa. +18",
+      "hashtags": ["LotoLab", "MegaDaVirada", "Probabilidade", "Matematica", "JogoResponsavel"]
+    },
+    {
+      "dia": "sexta 18-12", "hora": "12h", "tema": "Bolão",
+      "titulo": "Bolão da Virada sem confusão",
+      "texto": "Quem pagou, quantas cotas, quanto cada um recebe. Tudo anotado.",
+      "legenda": "Bolão com amigos ou família costuma virar bagunça no WhatsApp. No LotoLab você monta o bolão, divide as cotas, gera a cobrança com Pix e guarda os jogos para conferir depois. Organize, sem promessa de prêmio. App independente, sem vínculo com a Caixa. +18",
+      "hashtags": ["LotoLab", "Bolao", "MegaDaVirada", "Organizacao", "JogoResponsavel"]
+    },
+    {
+      "dia": "domingo 20-12", "hora": "18h", "tema": "Consciência",
+      "titulo": "Defina seu limite antes da Virada",
+      "texto": "Escolha um valor para dezembro. O app avisa quando o próximo jogo passar dele.",
+      "legenda": "Fim de ano tem muita propaganda de prêmio. Uma regra simples protege o bolso: decida o limite antes, não depois. No LotoLab, você define o limite do mês e o app avisa quando passar. Se o jogo estiver apertando o orçamento, pare. App independente, sem vínculo com a Caixa. +18",
+      "hashtags": ["LotoLab", "JogoResponsavel", "Financas", "MegaDaVirada", "ControleDeGastos"]
+    }
+  ]
+}
