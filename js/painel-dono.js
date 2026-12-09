@@ -159,6 +159,79 @@ function htmlPainel(d) {
     </table></div>`;
 }
 
+// Gestão: semana contra semana, funil, tendência de 30 dias, retenção e alertas.
+function variacao(atual, anterior) {
+  if (!anterior) return atual ? "<em class=\"dono-sobe\">novo</em>" : "";
+  const pct = Math.round(((atual - anterior) / anterior) * 100);
+  if (pct === 0) return "<em>= semana passada</em>";
+  return pct > 0 ? `<em class="dono-sobe">↑ ${pct}%</em>` : `<em class="dono-desce">↓ ${Math.abs(pct)}%</em>`;
+}
+
+function percentual(parte, todo) {
+  return todo ? Math.round((parte / todo) * 100) + "%" : "—";
+}
+
+function htmlGestao(g) {
+  const s = g.semana || {};
+  const c = g.cadastros || {};
+  const r = g.retencao || {};
+  const cartao = (rotulo, atual, anterior) => `<div class="dono-numero"><strong>${atual ?? 0}</strong><span>${rotulo}</span>${variacao(atual || 0, anterior || 0)}</div>`;
+
+  const alertas = [];
+  if (s.ativos_ant && s.ativos < s.ativos_ant * 0.7) alertas.push("Pessoas ativas caíram mais de 30% na semana.");
+  if (c.anterior && c.atual < c.anterior * 0.6) alertas.push("Cadastros caíram mais de 40% na semana.");
+  if (s.geraram && s.salvaram / s.geraram < 0.1) alertas.push("Menos de 10% de quem gera jogo está salvando.");
+  const ultimoDia = (g.dias || []).slice(-1)[0];
+  if (ultimoDia && new Date().getHours() >= 18 && !ultimoDia.salvaram) alertas.push("Ninguém salvou jogo hoje.");
+  const falhas = (g.falhas_cadastro || []).reduce((t, f) => t + f.vezes, 0);
+  if (falhas >= 5) alertas.push(`${falhas} cadastros falharam em 30 dias. Veja os motivos abaixo.`);
+
+  const dias = g.dias || [];
+  const maximo = Math.max(1, ...dias.map((d) => d.ativos));
+  const barras = dias.map((d) => {
+    const data = new Date(d.dia + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const texto = `${data}: ${d.ativos} ativos, ${d.salvaram} salvaram`;
+    return `<div class="dono-barra" title="${texto}" aria-label="${texto}" tabindex="0"><i style="height:${Math.max(2, (d.ativos / maximo) * 100)}%"></i></div>`;
+  }).join("");
+
+  const etapa = (rotulo, valor, base) => `<div class="dono-etapa"><span>${rotulo}</span><div class="dono-etapa-trilho"><i style="width:${base ? Math.max(2, (valor / base) * 100) : 0}%"></i></div><strong>${valor ?? 0} · ${percentual(valor, base)}</strong></div>`;
+
+  return `
+    <h3>Alertas</h3>
+    ${alertas.length ? `<ul class="dono-alertas">${alertas.map((a) => `<li>⚠️ ${a}</li>`).join("")}</ul>` : "<p class=\"gastos-nota\">✅ Nada fora do normal nesta semana.</p>"}
+
+    <h3>Últimos 7 dias (contra os 7 anteriores)</h3>
+    <div class="dono-grade">
+      ${cartao("Pessoas ativas", s.ativos, s.ativos_ant)}
+      ${cartao("Geraram jogo", s.geraram, s.geraram_ant)}
+      ${cartao("Salvaram jogo", s.salvaram, s.salvaram_ant)}
+      ${cartao("Conferiram jogos", s.conferiram, s.conferiram_ant)}
+      ${cartao("Cadastros", c.atual, c.anterior)}
+    </div>
+
+    <h3>Funil da semana</h3>
+    <div class="dono-funil">
+      ${etapa("Abriram o app", s.ativos, s.ativos)}
+      ${etapa("Geraram jogo", s.geraram, s.ativos)}
+      ${etapa("Salvaram jogo", s.salvaram, s.ativos)}
+      ${etapa("Conferiram", s.conferiram, s.ativos)}
+    </div>
+
+    <h3>Pessoas ativas por dia (30 dias)</h3>
+    <div class="dono-grafico" role="img" aria-label="Pessoas ativas por dia nos últimos 30 dias">${barras || "<p class=\"gastos-nota\">Sem dados.</p>"}</div>
+    <p class="gastos-nota" id="dono-dia-info">Toque numa barra para ver o dia. Maior dia: ${maximo} pessoas.</p>
+
+    <h3>Retenção</h3>
+    <p class="gastos-nota">De <strong>${r.novos ?? 0}</strong> pessoas que chegaram na semana retrasada, <strong>${r.voltaram ?? 0}</strong> voltaram nesta semana (${percentual(r.voltaram, r.novos)}).</p>
+
+    <h3>Por que o cadastro falhou (30 dias)</h3>
+    <div class="dono-rolagem"><table class="gastos-tabela">
+      <thead><tr><th>Motivo</th><th>Vezes</th></tr></thead>
+      <tbody>${(g.falhas_cadastro || []).map((f) => `<tr><td>${textoSeguro(f.motivo)}</td><td>${f.vezes}</td></tr>`).join("") || "<tr><td colspan=\"2\">Nenhuma falha.</td></tr>"}</tbody>
+    </table></div>
+    <h3>Totais desde o início</h3>`;
+}
+
 async function abrirPainelDono() {
   const tela = document.createElement('div');
   tela.id = 'painel-dono';
@@ -179,7 +252,14 @@ async function abrirPainelDono() {
     corpo.innerHTML = '<p class="gastos-nota">Acesso negado. Entre com a conta do dono.</p>';
     return;
   }
-  corpo.innerHTML = htmlPainel(data);
+  const gestao = await obterClienteSupabase().rpc('painel_gestao');
+  corpo.innerHTML = (gestao.error ? '' : htmlGestao(gestao.data)) + htmlPainel(data);
+  corpo.querySelectorAll('.dono-barra').forEach((barra) => {
+    const mostrar = () => { corpo.querySelector('#dono-dia-info').textContent = barra.getAttribute('aria-label'); };
+    barra.addEventListener('click', mostrar);
+    barra.addEventListener('focus', mostrar);
+    barra.addEventListener('mouseenter', mostrar);
+  });
   corpo.querySelector('#dono-exportar').addEventListener('click', () => baixarContatos(data.contatos));
 }
 window.abrirPainelDono = abrirPainelDono;

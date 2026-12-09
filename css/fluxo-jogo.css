@@ -392,3 +392,16 @@ html:not(.dark) .pagamento-opcoes span { border-color: #cbd5e1; color: #0f172a; 
 .fluxo-atalho-texto { font-size: 12px; line-height: 1.35; color: #cbd5e1; }
 .fluxo-atalho-botao { flex-shrink: 0; padding: 8px 14px; border-radius: 12px; background: #10b981; color: #022c22; font-weight: 800; font-size: 13px; }
 html:not(.dark) .fluxo-atalho-texto { color: #334155; }
+.dono-numero em { font-style: normal; font-size: 12px; font-weight: 700; color: #a3b1c6; }
+.dono-numero em.dono-sobe { color: #4ade80; }
+.dono-numero em.dono-desce { color: #f87171; }
+.dono-alertas { margin: 0; padding: 12px 14px; list-style: none; background: #3b2a0a; border: 1px solid #a16207; border-radius: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.dono-funil { display: flex; flex-direction: column; gap: 8px; }
+.dono-etapa { display: grid; grid-template-columns: 130px 1fr 90px; align-items: center; gap: 10px; font-size: 14px; }
+.dono-etapa strong { text-align: right; font-variant-numeric: tabular-nums; }
+.dono-etapa-trilho { height: 12px; background: #141c2b; border-radius: 6px; overflow: hidden; }
+.dono-etapa-trilho i { display: block; height: 100%; background: #38bdf8; border-radius: 0 4px 4px 0; }
+.dono-grafico { height: 140px; display: flex; align-items: flex-end; gap: 2px; padding: 8px; background: #141c2b; border: 1px solid #26324a; border-radius: 14px; }
+.dono-barra { flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default; outline: none; }
+.dono-barra i { display: block; width: 100%; background: #38bdf8; border-radius: 4px 4px 0 0; }
+.dono-barra:hover i, .dono-barra:focus i { background: #7dd3fc; }
