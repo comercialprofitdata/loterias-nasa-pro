@@ -226,7 +226,9 @@ serve(async (req) => {
           const { resultadoBody, acumuladoTitle, acumuladoBody, ...notificacao } = personalizado
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            JSON.stringify(notificacao)
+            JSON.stringify(notificacao),
+            // Sem "high", o Android segura o aviso enquanto o celular está parado.
+            { urgency: "high", TTL: 12 * 60 * 60 }
           )
           enviados++
         } catch (err: unknown) {
