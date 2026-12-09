@@ -23,6 +23,7 @@ begin
       from public.visitor_leads
      where coalesce(source, '') <> 'teste_instalacao'
     ),
+    'avisos', (select count(*) from public.push_subscriptions where ativo),
     'semana', (
       select json_build_object(
         'ativos',     count(distinct aparelho) filter (where criado_em > agora - interval '7 days'),

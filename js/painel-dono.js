@@ -207,6 +207,7 @@ function htmlGestao(g) {
       ${cartao("Salvaram jogo", s.salvaram, s.salvaram_ant)}
       ${cartao("Conferiram jogos", s.conferiram, s.conferiram_ant)}
       ${cartao("Cadastros", c.atual, c.anterior)}
+      <div class="dono-numero"><strong>${g.avisos ?? 0}</strong><span>Com aviso de resultado ligado</span></div>
     </div>
 
     <h3>Funil da semana</h3>

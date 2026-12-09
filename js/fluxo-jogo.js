@@ -655,3 +655,66 @@ function montarAtalhoSalvar() {
   sincronizar();
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(montarAtalhoSalvar, 60));
+
+// Depois de salvar um jogo, oferece o aviso do resultado. É o momento em que a
+// pessoa mais quer saber se acertou. Aparece uma vez: recusou, não volta.
+function montarAvisoResultado() {
+  const atalho = document.getElementById('fluxo-atalho-salvar');
+  const rotulo = document.getElementById('txt-btn-joguei-jogo');
+  if (!atalho || !rotulo || document.getElementById('fluxo-aviso-push')) return;
+  const CHAVE = 'lotolab_aviso_push_respondido';
+
+  const cartao = document.createElement('div');
+  cartao.id = 'fluxo-aviso-push';
+  cartao.className = 'fluxo-aviso-push';
+  cartao.hidden = true;
+  cartao.innerHTML = '<span class="fluxo-aviso-texto">🔔 Quer ser avisado quando sair o resultado?</span>'
+    + '<div class="fluxo-aviso-acoes"><button type="button" class="fluxo-aviso-nao">Agora não</button>'
+    + '<button type="button" class="fluxo-aviso-sim">Me avisar</button></div>';
+  atalho.after(cartao);
+
+  const podeOferecer = async () => {
+    if (localStorage.getItem(CHAVE) || !window.pushReal?.suportado?.() || !window.pushReal.chaveVapidConfigurada?.()) return false;
+    if (typeof Notification === 'undefined' || Notification.permission === 'denied') return false;
+    const espera = new Promise((pronto) => setTimeout(() => pronto(null), 3000));
+    const estado = await Promise.race([window.pushReal.status(), espera]);
+    return Boolean(estado) && !estado.ativo;
+  };
+
+  const responder = (resposta) => {
+    localStorage.setItem(CHAVE, resposta);
+    window.registrarEvento?.(resposta === 'sim' ? 'ativou_aviso' : 'recusou_aviso');
+  };
+
+  cartao.querySelector('.fluxo-aviso-nao').addEventListener('click', () => {
+    responder('nao');
+    cartao.hidden = true;
+  });
+  cartao.querySelector('.fluxo-aviso-sim').addEventListener('click', async (evento) => {
+    const botao = evento.currentTarget;
+    botao.disabled = true;
+    botao.textContent = 'Ativando...';
+    const limite = new Promise((pronto) => setTimeout(() => pronto({ ok: false, motivo: 'O aparelho demorou para responder. Tente de novo pelo menu > Notificações.' }), 20000));
+    const resultado = await Promise.race([
+      window.pushReal.ativar({ resultados: true, acumulados: false, conteudo: false, modalidades: ['megasena', 'lotofacil'] }).catch((erro) => ({ ok: false, motivo: erro.message })),
+      limite
+    ]);
+    if (resultado.ok) {
+      responder('sim');
+      cartao.innerHTML = '<span class="fluxo-aviso-texto">✅ Pronto! Você recebe 1 aviso quando sair o resultado.</span>';
+      setTimeout(() => { cartao.hidden = true; }, 4000);
+    } else {
+      window.registrarEvento?.('aviso_falhou', String(resultado.motivo || '').slice(0, 60));
+      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') responder('nao');
+      cartao.hidden = true;
+      if (typeof toast === 'function') toast(resultado.motivo || 'Não foi possível ativar o aviso.', 'ℹ️');
+    }
+  });
+
+  const sincronizar = async () => {
+    const salvo = /salvo/i.test(rotulo.textContent || '') && !atalho.hidden;
+    cartao.hidden = !(salvo && await podeOferecer());
+  };
+  new MutationObserver(sincronizar).observe(rotulo, { childList: true, characterData: true, subtree: true });
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(montarAvisoResultado, 120));

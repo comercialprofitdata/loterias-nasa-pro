@@ -405,3 +405,11 @@ html:not(.dark) .fluxo-atalho-texto { color: #334155; }
 .dono-barra { flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default; outline: none; }
 .dono-barra i { display: block; width: 100%; background: #38bdf8; border-radius: 4px 4px 0 0; }
 .dono-barra:hover i, .dono-barra:focus i { background: #7dd3fc; }
+.fluxo-aviso-push { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(56, 189, 248, .08); border: 1px solid rgba(56, 189, 248, .4); }
+.fluxo-aviso-push[hidden] { display: none; }
+.fluxo-aviso-texto { font-size: 13px; line-height: 1.35; color: #e2e8f0; font-weight: 600; }
+.fluxo-aviso-acoes { display: flex; justify-content: flex-end; gap: 8px; }
+.fluxo-aviso-nao { padding: 8px 12px; border-radius: 12px; color: #a3b1c6; font-weight: 700; font-size: 13px; }
+.fluxo-aviso-sim { padding: 8px 14px; border-radius: 12px; background: #38bdf8; color: #082f49; font-weight: 800; font-size: 13px; }
+html:not(.dark) .fluxo-aviso-texto { color: #0f172a; }
+html:not(.dark) .fluxo-aviso-nao { color: #475569; }
