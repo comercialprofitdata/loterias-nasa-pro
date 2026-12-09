@@ -191,7 +191,7 @@ test('Resumo diário respeita as modalidades selecionadas e envia somente result
     'resultado_diario',
     payload
   );
-  assert.equal(personalizado.title, '🎯 Resultados oficiais de hoje');
+  assert.equal(personalizado.title, '🎯 Resultados de ontem');
   assert.match(personalizado.body, /Lotofácil #2: 03 · 04/);
   assert.doesNotMatch(personalizado.body, /Mega-Sena/);
   assert.equal(
@@ -250,7 +250,7 @@ test('Resumo diário limita resultados a seis dias e uma mensagem de conteúdo p
 test('Workflow consulta resultados diariamente e mantém o quiz semanal opcional', () => {
   const workflow = fs.readFileSync('.github/workflows/push-diario.yml', 'utf8');
   assert.match(workflow, /cron: '0 12 \* \* 0'/);
-  assert.match(workflow, /cron: '\*\/15 0-2 \* \* \*'/);
+  assert.match(workflow, /cron: '5 12 \* \* 0,2-6'/);
   assert.doesNotMatch(workflow, /cron: '0 12 \* \* \*'/);
   assert.match(workflow, /tipo=resultado_diario/);
   assert.match(workflow, /PUSH_NOTIFICATIONS_ENABLED=true[\s\S]*?exit 1/);
@@ -266,11 +266,11 @@ test('aviso diz "seu jogo" só quando há jogo salvo naquele concurso', () => {
   };
   const base = { resultados: true, acumulados: true, modalidades: ['megasena'] };
   const comJogo = personalizarPayloadPush({ ...base, jogos: { megasena: [3097] } }, 'resultado_diario', payload);
-  assert.equal(comJogo.title, '🎯 Saiu o resultado do seu jogo');
+  assert.equal(comJogo.title, '🎯 Saiu o resultado do seu jogo de ontem');
   assert.match(comJogo.body, /#3097 \(você tem jogo\)/);
   const outroConcurso = personalizarPayloadPush({ ...base, jogos: { megasena: [3090] } }, 'resultado_diario', payload);
-  assert.equal(outroConcurso.title, '🎯 Resultados oficiais de hoje');
+  assert.equal(outroConcurso.title, '🎯 Resultados de ontem');
   const virada = personalizarPayloadPush({ ...base, jogos: { virada: true } }, 'resultado_diario',
     { ...payload, resultadosPorModalidade: { megasena: { ...payload.resultadosPorModalidade.megasena, especial: true } } });
-  assert.equal(virada.title, '🎯 Saiu o resultado do seu jogo');
+  assert.equal(virada.title, '🎯 Saiu o resultado do seu jogo de ontem');
 });

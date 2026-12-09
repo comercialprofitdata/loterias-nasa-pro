@@ -668,7 +668,7 @@ function montarAvisoResultado() {
   cartao.id = 'fluxo-aviso-push';
   cartao.className = 'fluxo-aviso-push';
   cartao.hidden = true;
-  cartao.innerHTML = '<span class="fluxo-aviso-texto">🔔 Quer ser avisado quando sair o resultado?</span>'
+  cartao.innerHTML = '<span class="fluxo-aviso-texto">🔔 Quer receber o resultado às 9h do dia seguinte?</span>'
     + '<div class="fluxo-aviso-acoes"><button type="button" class="fluxo-aviso-nao">Agora não</button>'
     + '<button type="button" class="fluxo-aviso-sim">Me avisar</button></div>';
   atalho.after(cartao);
@@ -701,7 +701,7 @@ function montarAvisoResultado() {
     ]);
     if (resultado.ok) {
       responder('sim');
-      cartao.innerHTML = '<span class="fluxo-aviso-texto">✅ Pronto! Você recebe 1 aviso quando sair o resultado.</span>';
+      cartao.innerHTML = '<span class="fluxo-aviso-texto">✅ Pronto! Às 9h do dia seguinte ao sorteio você recebe o resultado.</span>';
       setTimeout(() => { cartao.hidden = true; }, 4000);
     } else {
       window.registrarEvento?.('aviso_falhou', String(resultado.motivo || '').slice(0, 60));

@@ -111,7 +111,7 @@ export function personalizarPayloadPush(preferencias, tipo, payload) {
     return {
       title: somenteAcumulados
         ? (selecionados.length === 1 ? `${selecionados[0][1].nome} acumulou` : "Prêmios acumulados")
-        : (comJogo ? "🎯 Saiu o resultado do seu jogo" : "🎯 Resultados oficiais de hoje"),
+        : (comJogo ? "🎯 Saiu o resultado do seu jogo de ontem" : "🎯 Resultados de ontem"),
       body: `${linhas.join(" | ")} ${comJogo ? "Toque para conferir seu jogo." : "Toque para conferir seus jogos salvos."}`,
       url: payload.url
     };
