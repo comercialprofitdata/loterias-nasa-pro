@@ -23,7 +23,7 @@ Confira o resultado oficial divulgado pela Caixa Econômica Federal do Concurso 
 
 💰 PRÓXIMO SORTEIO:
 Concurso #[PROXIMO_NUMERO] • [DIA_SEMANA_PROXIMO], [DATA_PROXIMO] às 20h
-Estimativa de Prêmio: R$ [VALOR_ESTIMADO] Milhões!
+Prêmio estimado pela Caixa: R$ [VALOR_ESTIMADO] milhões
 
 📲 Audite suas apostas e gere seus jogos calibrados com matemática:
 👉 https://loterias.pd.dev.br (Link na Bio)
@@ -56,9 +56,9 @@ Confira o resultado oficial do Concurso #[NUMERO_CONCURSO] realizado pela Caixa 
 
 💰 PRÓXIMO SORTEIO:
 Concurso #[PROXIMO_NUMERO] • [DIA_SEMANA_PROXIMO], [DATA_PROXIMO] às 20h
-Estimativa de Prêmio: R$ [VALOR_ESTIMADO] Milhões!
+Prêmio estimado pela Caixa: R$ [VALOR_ESTIMADO] milhões
 
-📲 Não jogue no achismo: monte e confira seus jogos na nossa plataforma:
+📲 Confira seu jogo e veja quanto gastou no mês:
 👉 https://loterias.pd.dev.br (Link na Bio)
 
 #LotoLab #Lotofacil #ResultadoLotofacil #LoteriasCaixa #Matematica #JogoResponsavel #Loterias

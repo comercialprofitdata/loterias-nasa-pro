@@ -1,10 +1,19 @@
 # LotoLab: Gerador e Loterias — estratégia de marca, ASO, Instagram e vendas
 
 ## Posicionamento
-**Jogue com ciência, não no achismo.**
+**Seus jogos organizados, seu gasto sob controle.**
 Para quem já joga Mega-Sena e Lotofácil e quer entender cada jogo, controlar o gasto e conferir tudo em um só lugar.
 
-A ciência é o nosso diferencial, com um limite claro: ela mostra fatos e ajuda a decidir melhor, mas não aumenta a chance de nenhuma combinação.
+O diferencial é organização e controle: conferir, saber quanto gastou e entender a chance real. Nunca falamos em ganhar.
+
+## Regras para não levar aviso do Instagram (dez/2026)
+O Instagram avisou que o perfil faz promessas. Daqui em diante:
+- **Sem sorteio, brinde ou "mande VIP no Direct".** Brinde ligado a loteria é tratado como promoção de jogo de azar.
+- **Nunca impulsionar post nem fazer anúncio pago.** Anúncio de loteria exige autorização prévia da Meta.
+- **Não usar no título:** ganhar, ganhador, prêmio milionário, acertar, ciência que funciona, achismo, "chance maior".
+- **Prêmio só como informação da Caixa:** "Prêmio estimado pela Caixa: R$ X milhões", sem exclamação.
+- **Chamada sempre de organização:** "confira seu jogo", "veja quanto gastou", "organize seu bolão".
+- **Manter +18 e "app independente, sem vínculo com a Caixa"** nas legendas.
 
 ## O que podemos e não podemos dizer
 | Pode | Não pode |
@@ -18,9 +27,9 @@ A ciência é o nosso diferencial, com um limite claro: ela mostra fatos e ajuda
 **Nome:** LotoLab | Mega e Lotofácil 🎯
 
 **Bio:**
-Jogue com ciência, não no achismo 🎯
-Mega-Sena e Lotofácil: gerador, conferência oficial, bolão e 500 sorteios.
-Sem promessa de ganho. +18
+Seus jogos organizados, seu gasto sob controle 📋
+Confira seus jogos, controle o gasto e organize bolões.
+App independente, sem vínculo com a Caixa. Sem promessa de ganho. +18
 📲 Baixe na Google Play ou acesse na Web 👇
 
 **Link da Bio:**

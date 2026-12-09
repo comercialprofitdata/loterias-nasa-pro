@@ -2,7 +2,7 @@
 
 > **Link padrão da bio / CTA:** `https://loterias.pd.dev.br/baixar.html` (detecta Android → Google Play e iPhone → Web App grátis).
 
-## Dia 1: Jogue com ciência, não no achismo
+## Dia 1: Seus jogos organizados, seu gasto sob controle
 O LotoLab reúne **Mega-Sena, Lotofácil, Quina, Lotomania e Dia de Sorte** em um só app: cálculo exato de chances e custos, bolão com Chave Pix e cobrança no WhatsApp, carteira e conferência oficial. As estatísticas descrevem o passado — não preveem o próximo sorteio nem aumentam suas chances.
 
 📲 **Use todos os recursos gratuitamente:** link na bio (`loterias.pd.dev.br/baixar.html`). +18
