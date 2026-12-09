@@ -9,6 +9,21 @@ const PREFERENCIAS_PADRAO = Object.freeze({
   modalidades: ["megasena"]
 });
 
+function jogosSalvos(jogos) {
+  const lista = (valor) => (Array.isArray(valor) ? valor.map(Number).filter(Number.isInteger) : []);
+  return {
+    megasena: lista(jogos?.megasena),
+    lotofacil: lista(jogos?.lotofacil),
+    virada: jogos?.virada === true
+  };
+}
+
+export function temJogoNoConcurso(preferencias, modalidade, resultado) {
+  const jogos = jogosSalvos(preferencias?.jogos);
+  if ((jogos[modalidade] || []).includes(Number(resultado?.concurso))) return true;
+  return modalidade === "megasena" && jogos.virada && resultado?.especial === true;
+}
+
 export function normalizarPreferenciasPush(preferencias) {
   const modalidades = Array.isArray(preferencias?.modalidades)
     ? [...new Set(preferencias.modalidades.filter((modalidade) => MODALIDADES_SUPORTADAS.has(modalidade)))]
@@ -17,7 +32,8 @@ export function normalizarPreferenciasPush(preferencias) {
     resultados: preferencias?.resultados === true,
     acumulados: preferencias?.acumulados === true,
     conteudo: preferencias?.conteudo === true,
-    modalidades
+    modalidades,
+    jogos: jogosSalvos(preferencias?.jogos)
   };
 }
 
@@ -75,7 +91,9 @@ export function personalizarPayloadPush(preferencias, tipo, payload) {
     }
     if (selecionados.length === 0) return null;
 
-    const linhas = selecionados.map(([, resultado]) => {
+    const comJogo = prefs.resultados && tipo !== "acumulado"
+      && selecionados.some(([modalidade, resultado]) => temJogoNoConcurso(prefs, modalidade, resultado));
+    const linhas = selecionados.map(([modalidade, resultado]) => {
       if (!prefs.resultados) {
         const estimativa = resultado.estimativa > 0
           ? ` Próximo prêmio estimado: ${resultado.estimativaFormatada}.`
@@ -86,14 +104,15 @@ export function personalizarPayloadPush(preferencias, tipo, payload) {
       const acumulado = prefs.acumulados && resultado.acumulado
         ? ` Acumulou${resultado.estimativa > 0 ? `; próximo prêmio estimado em ${resultado.estimativaFormatada}` : ""}.`
         : "";
-      return `${resultado.nome} #${resultado.concurso}: ${resultado.dezenas}.${acumulado}`;
+      const seu = temJogoNoConcurso(prefs, modalidade, resultado) ? " (você tem jogo)" : "";
+      return `${resultado.nome} #${resultado.concurso}${seu}: ${resultado.dezenas}.${acumulado}`;
     });
     const somenteAcumulados = !prefs.resultados || tipo === "acumulado";
     return {
       title: somenteAcumulados
         ? (selecionados.length === 1 ? `${selecionados[0][1].nome} acumulou` : "Prêmios acumulados")
-        : "🎯 Resultados oficiais de hoje",
-      body: `${linhas.join(" | ")} Toque para conferir seus jogos salvos.`,
+        : (comJogo ? "🎯 Saiu o resultado do seu jogo" : "🎯 Resultados oficiais de hoje"),
+      body: `${linhas.join(" | ")} ${comJogo ? "Toque para conferir seu jogo." : "Toque para conferir seus jogos salvos."}`,
       url: payload.url
     };
   }

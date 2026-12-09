@@ -134,11 +134,61 @@
 
       const resultado = await salvarInscricaoNoSupabase(sub, prefs);
       if (!resultado.ok) return resultado;
+      sincronizarJogos(sub);
       return { ok: true, modo: 'push_real' };
     } catch (error) {
       console.error('Não foi possível ativar notificações Push:', error.message);
       return { ok: false, motivo: error.message };
     }
+  }
+
+  // Envia só os números dos concursos com jogo salvo (nenhuma dezena), para o
+  // aviso dizer "confira seu jogo". Roda ao abrir, ao salvar e ao sair do app.
+  function concursosComJogo() {
+    const lista = Array.isArray(window.carteiraJogos) ? window.carteiraJogos : [];
+    const jogos = { megasena: [], lotofacil: [], virada: false };
+    lista.forEach((jogo) => {
+      if (!MODALIDADES_SUPORTADAS.has(jogo?.modalidade)) return;
+      const alvo = String(jogo.concursoAlvo ?? jogo.concurso ?? '');
+      if (jogo.modalidade === 'megasena' && /virada/i.test(alvo)) { jogos.virada = true; return; }
+      const numero = Number(alvo.replace(/D/g, ''));
+      if (Number.isInteger(numero) && numero > 0 && numero < 100000) jogos[jogo.modalidade].push(numero);
+    });
+    jogos.megasena = [...new Set(jogos.megasena)].sort((a, b) => b - a).slice(0, 30);
+    jogos.lotofacil = [...new Set(jogos.lotofacil)].sort((a, b) => b - a).slice(0, 30);
+    return jogos;
+  }
+
+  let ultimoEnvioJogos = '';
+  async function sincronizarJogos(inscricao) {
+    try {
+      if (!suportado() || !chaveVapidConfigurada()) return;
+      const sub = inscricao || await Promise.race([
+        navigator.serviceWorker.ready.then((reg) => reg.pushManager.getSubscription()),
+        new Promise((pronto) => setTimeout(() => pronto(null), 3000))
+      ]);
+      if (!sub) return;
+      const jogos = concursosComJogo();
+      const assinatura = sub.endpoint + JSON.stringify(jogos);
+      if (assinatura === ultimoEnvioJogos) return;
+      const cliente = typeof window.obterClienteSupabase === 'function' ? window.obterClienteSupabase() : null;
+      if (!cliente) return;
+      const { error } = await cliente.rpc('informar_jogos_push', { p_endpoint: sub.endpoint, p_jogos: jogos });
+      if (!error) ultimoEnvioJogos = assinatura;
+    } catch (erro) {
+      console.warn('Não foi possível informar os jogos para o aviso:', erro.message);
+    }
+  }
+
+  let esperaSincronizar = null;
+  function agendarSincronizacao() {
+    clearTimeout(esperaSincronizar);
+    esperaSincronizar = setTimeout(() => sincronizarJogos(), 1500);
+  }
+  if (typeof window.addEventListener === 'function' && typeof document !== 'undefined') {
+    window.addEventListener('storage', agendarSincronizacao);
+    document.addEventListener?.('visibilitychange', () => { if (document.hidden) sincronizarJogos(); });
+    window.addEventListener('load', () => setTimeout(() => sincronizarJogos(), 5000));
   }
 
   async function desativar() {
@@ -189,6 +239,7 @@
     status,
     preferencias,
     salvarPreferencias,
-    chaveVapidConfigurada
+    chaveVapidConfigurada,
+    sincronizarJogos: agendarSincronizacao
   };
 })();

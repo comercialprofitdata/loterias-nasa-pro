@@ -135,9 +135,12 @@ test('Inscrição Push sincroniza preferências selecionadas com o Supabase', as
   const resultado = await push.api.ativar(preferencias);
 
   assert.deepEqual(resultado, { ok: true, modo: 'push_real' });
-  assert.equal(push.chamadasRpc.length, 1);
+  await new Promise((pronto) => setTimeout(pronto, 0));
+  assert.equal(push.chamadasRpc.length, 2);
   assert.equal(push.chamadasRpc[0][0], 'registrar_push_subscription');
   assert.deepEqual(push.chamadasRpc[0][1].p_preferencias, preferencias);
+  assert.equal(push.chamadasRpc[1][0], 'informar_jogos_push');
+  assert.deepEqual(push.chamadasRpc[1][1].p_jogos, { megasena: [], lotofacil: [], virada: false });
 });
 
 test('Falha ao registrar inscrição é apresentada, não reportada como ativação bem-sucedida', async () => {
@@ -252,4 +255,22 @@ test('Workflow consulta resultados diariamente e mantém o quiz semanal opcional
   assert.match(workflow, /tipo=resultado_diario/);
   assert.match(workflow, /PUSH_NOTIFICATIONS_ENABLED=true[\s\S]*?exit 1/);
   assert.match(workflow, /PUSH_ADMIN_SECRET ainda não configurada[\s\S]*?exit 1/);
+});
+
+test('aviso diz "seu jogo" só quando há jogo salvo naquele concurso', () => {
+  const payload = {
+    url: './#carteira',
+    resultadosPorModalidade: {
+      megasena: { disponivel: true, nome: 'Mega-Sena', concurso: 3097, dezenas: '01 · 02', acumulado: false }
+    }
+  };
+  const base = { resultados: true, acumulados: true, modalidades: ['megasena'] };
+  const comJogo = personalizarPayloadPush({ ...base, jogos: { megasena: [3097] } }, 'resultado_diario', payload);
+  assert.equal(comJogo.title, '🎯 Saiu o resultado do seu jogo');
+  assert.match(comJogo.body, /#3097 \(você tem jogo\)/);
+  const outroConcurso = personalizarPayloadPush({ ...base, jogos: { megasena: [3090] } }, 'resultado_diario', payload);
+  assert.equal(outroConcurso.title, '🎯 Resultados oficiais de hoje');
+  const virada = personalizarPayloadPush({ ...base, jogos: { virada: true } }, 'resultado_diario',
+    { ...payload, resultadosPorModalidade: { megasena: { ...payload.resultadosPorModalidade.megasena, especial: true } } });
+  assert.equal(virada.title, '🎯 Saiu o resultado do seu jogo');
 });

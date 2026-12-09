@@ -100,6 +100,7 @@ async function montarPayloadResultadoDiario() {
       concurso: dados.numero,
       dezenas: dados.listaDezenas.join(" · "),
       acumulado: Boolean(dados.acumulado),
+      especial: String(dados.dataApuracao || "").startsWith("31/12"),
       estimativa,
       estimativaFormatada: estimativa > 0 ? formatarBRL(estimativa) : ""
     }

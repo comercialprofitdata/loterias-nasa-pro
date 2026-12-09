@@ -696,7 +696,7 @@ function montarAvisoResultado() {
     botao.textContent = 'Ativando...';
     const limite = new Promise((pronto) => setTimeout(() => pronto({ ok: false, motivo: 'O aparelho demorou para responder. Tente de novo pelo menu > Notificações.' }), 20000));
     const resultado = await Promise.race([
-      window.pushReal.ativar({ resultados: true, acumulados: false, conteudo: false, modalidades: ['megasena', 'lotofacil'] }).catch((erro) => ({ ok: false, motivo: erro.message })),
+      window.pushReal.ativar({ resultados: true, acumulados: true, conteudo: false, modalidades: ['megasena', 'lotofacil'] }).catch((erro) => ({ ok: false, motivo: erro.message })),
       limite
     ]);
     if (resultado.ok) {
@@ -713,6 +713,7 @@ function montarAvisoResultado() {
 
   const sincronizar = async () => {
     const salvo = /salvo/i.test(rotulo.textContent || '') && !atalho.hidden;
+    if (salvo) window.pushReal?.sincronizarJogos?.();
     cartao.hidden = !(salvo && await podeOferecer());
   };
   new MutationObserver(sincronizar).observe(rotulo, { childList: true, characterData: true, subtree: true });
